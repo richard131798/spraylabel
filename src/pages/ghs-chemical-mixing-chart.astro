@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const dangerousMixes = [
+  {
+    a: 'Bleach (Sodium Hypochlorite)',
+    aSlug: 'bleach',
+    b: 'Ammonia / Ammoniated Glass Cleaner',
+    bSlug: 'ammonia',
+    product: 'Chloramine Gas (NH2Cl)',
+    severity: 'LETHAL / ER',
+    effect: 'Immediate coughing, chest pain, fluid in lungs (pulmonary edema), and severe eye/throat burns in enclosed restrooms or janitorial closets.',
+    workplace: 'Janitorial carts, hotel housekeeping, commercial restrooms',
+  },
+  {
+    a: 'Bleach (Sodium Hypochlorite)',
+    aSlug: 'bleach',
+    b: 'Vinegar / Muriatic Acid / Toilet Bowl Acid',
+    bSlug: 'muriatic-acid',
+    product: 'Chlorine Gas (Cl2)',
+    severity: 'LETHAL / ER',
+    effect: 'Yellow-green toxic gas that reacts with moisture in lungs to form hydrochloric acid; causes acute respiratory distress within seconds.',
+    workplace: 'Restaurants, restrooms, pool pump rooms',
+  },
+  {
+    a: 'Bleach (Sodium Hypochlorite)',
+    aSlug: 'bleach',
+    b: 'Isopropyl Alcohol 70% or 99% / Ethanol',
+    bSlug: 'isopropyl-alcohol-70',
+    product: 'Chloroform + Hydrochloric Acid',
+    severity: 'SEVERE TOXIC',
+    effect: 'Produces chloroform vapor (dizziness, unconsciousness, liver/kidney damage) and corrosive chloroacetone fumes.',
+    workplace: 'Salons, dental operatories, clinics, school labs',
+  },
+  {
+    a: 'Pool Chlorine (Cal-Hypo 65%–73%)',
+    aSlug: 'pool-chlorine',
+    b: 'Muriatic Acid or Trichlor Pool Tabs',
+    bSlug: 'muriatic-acid',
+    product: 'Explosive Chlorine Plume & Fire',
+    severity: 'EXPLOSION RISK',
+    effect: 'Violent exothermic reaction generating dense toxic chlorine cloud and container rupture inside pump rooms.',
+    workplace: 'Hotel pools, HOA pump rooms, waterparks',
+  },
+  {
+    a: 'Hydrogen Peroxide (3%–35%)',
+    aSlug: 'hydrogen-peroxide-3',
+    b: 'White Vinegar (Acetic Acid)',
+    bSlug: 'white-vinegar-5',
+    product: 'Peracetic Acid (Corrosive Oxidizer)',
+    severity: 'CORROSIVE',
+    effect: 'Forms unstable peracetic acid that burns skin, eyes, and respiratory tract; never combine in one spray bottle.',
+    workplace: 'Commercial kitchens, food prep, green cleaning crews',
+  },
+  {
+    a: 'Chlorinated Brake Parts Cleaner',
+    aSlug: 'brake-cleaner',
+    b: 'MIG/TIG Welding Arc or Torch Heat',
+    bSlug: 'brake-cleaner',
+    product: 'Phosgene Gas (COCl2)',
+    severity: 'LETHAL',
+    effect: 'Tetrachloroethylene vapor converts under UV welding arc into lethal phosgene gas—a single deep breath can be fatal.',
+    workplace: 'Auto repair bays, welding & fabrication shops',
+  },
+  {
+    a: 'Sodium Hydroxide (Oven Cleaner / Lye)',
+    aSlug: 'oven-cleaner',
+    b: 'Acidic Descalers / Phosphoric Acid',
+    bSlug: 'rust-remover',
+    product: 'Violent Heat & Caustic Splatter',
+    severity: 'SEVERE BURN',
+    effect: 'Rapid neutralization boils liquid out of drains or buckets, splashing pH 14 caustic droplets onto skin and eyes.',
+    workplace: 'Commercial kitchens, HVAC coils, plant maintenance',
+  },
+  {
+    a: 'Quat Sanitizer Concentrate',
+    aSlug: 'quat-sanitizer',
+    b: 'Anionic Dish Soap / Bleach',
+    bSlug: 'bleach',
+    product: 'Deactivated Sanitizer / Irritating Fumes',
+    severity: 'COMPLIANCE FAIL',
+    effect: 'Neutralizes EPA germicidal potency (fails FDA Food Code 200–400 ppm strip tests) and releases irritating vapors when combined with bleach.',
+    workplace: 'Restaurants, bars, coffee shops, catering',
+  },
+];
+
+const datasetSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'OSHA Workplace Incompatible Chemical Mixing Chart (2026)',
+  description: 'Reference table of 8 dangerous workplace chemical mixtures—including bleach + ammonia, bleach + vinegar, and brake cleaner + welding arcs—with gas byproducts and labeling safeguards.',
+  url: `${SITE.url}/ghs-chemical-mixing-chart/`,
+  creator: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What happens if you mix bleach and ammonia in a workplace spray bottle?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Mixing sodium hypochlorite bleach with ammonia or ammoniated glass cleaner immediately produces toxic chloramine gas (NH2Cl), causing severe coughing, chest pain, eye burns, and pulmonary edema. Always label both bottles with bold red "DO NOT MIX" warnings and never reuse a bottle across chemicals.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What happens if you mix bleach and vinegar or acid toilet bowl cleaner?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Combining bleach with vinegar, muriatic acid, or acidic descalers releases yellow-green chlorine gas (Cl2), which reacts with lung moisture to form hydrochloric acid within seconds. Even trace residue inside a spray trigger can trigger an acute respiratory exposure.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Why should you never mix hydrogen peroxide and vinegar in one spray bottle?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Hydrogen peroxide mixed with acetic acid (vinegar) forms unstable peracetic acid—a corrosive oxidizer that burns skin, eyes, and airways. Keep peroxide and vinegar in separate, clearly labeled bottles and rinse surfaces thoroughly between applications.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How can I print this chemicals not to mix chart for a custodial closet or kitchen wall?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Click the Print / Save Chart PDF button at the top of this page to print a clean US Letter wall poster directly from your browser. Pair the posted chart with waterproof 300 DPI Avery 5163 spray bottle labels containing bilingual EN + ES "DO NOT MIX / NO MEZCLAR" warnings.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Why should workplace spray bottles include bilingual EN + ES Do-Not-Mix warnings?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Over 40% of US restaurant, hospitality, and commercial cleaning crews include Spanish-speaking workers. Including bilingual "NEVER MIX / NO MEZCLAR" warnings on every secondary container stops accidental mixing during fast shift handovers.',
+      },
+    },
+  ],
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Chemicals Not to Mix Chart', item: `${SITE.url}/ghs-chemical-mixing-chart/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Chemicals Not to Mix Chart — Free Printable PDF (2026 OSHA)"
+  description="Free printable chemicals not to mix chart (2026 OSHA guide). Fatal bleach + ammonia, bleach + vinegar & peroxide + vinegar reactions plus bottle labels."
+  jsonLd={[datasetSchema, faqSchema, breadcrumbSchema]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex items-center gap-1.5">
+      <a href="/" class="hover:text-slate-900">Home</a>
+      <span>/</span>
+      <span class="text-slate-900 font-semibold">Chemicals Not to Mix Chart</span>
+    </nav>
+
+    <header class="border-b border-slate-200 pb-6 space-y-3">
+      <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-red-700">2026 OSHA 29 CFR 1910.1200 Guide · Printable Safety Poster</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">
+        Chemicals Not to Mix Chart: 2026 OSHA Workplace Safety Guide
+      </h1>
+      <p class="text-sm sm:text-base text-slate-700 leading-relaxed max-w-3xl">
+        The 3 most common fatal workplace cleaning mixes are <strong>Bleach + Ammonia (Chloramine gas)</strong>, <strong>Bleach + Vinegar/Acid (Chlorine gas)</strong>, and <strong>Hydrogen Peroxide + Vinegar (Corrosive Peracetic Acid)</strong>. Print this chart for your custodial closet or kitchen wall, and protect every secondary spray bottle with waterproof <strong>300 DPI EN + ES "DO NOT MIX" labels</strong>.
+      </p>
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <button
+          id="btn-print-mix-chart"
+          type="button"
+          class="cursor-pointer rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2.5 text-xs font-bold text-white transition"
+        >
+          Print / Save Chart PDF (Free)
+        </button>
+        <a href="/maker/?pack=janitorial-cleaning" class="rounded-xl bg-slate-950 hover:bg-slate-800 px-4 py-2.5 text-xs font-bold text-amber-400">
+          Load All 9 Janitorial Labels Into 1 Sheet →
+        </a>
+        <a href="/maker/?pack=restaurant-kitchen" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-900">
+          Load 8 Restaurant Kitchen Labels →
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Incompatible Mixtures Table -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-950 font-display">8 High-Risk Incompatible Workplace Chemical Mixtures</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 font-mono-tech text-[11px] uppercase text-slate-500">
+              <th class="py-2 pr-3">Chemical A + Chemical B</th>
+              <th class="py-2 pr-3">Toxic Byproduct</th>
+              <th class="py-2 pr-3">Severity</th>
+              <th class="py-2">Injury Risk &amp; Common Location</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {dangerousMixes.map((m) => (
+              <tr>
+                <td class="py-3 pr-3 font-bold text-slate-950">
+                  <a href={`/chemicals/${m.aSlug}/`} class="hover:text-amber-700 underline">{m.a}</a>
+                  <span class="text-red-600 mx-1">+</span>
+                  <a href={`/chemicals/${m.bSlug}/`} class="hover:text-amber-700 underline">{m.b}</a>
+                </td>
+                <td class="py-3 pr-3 font-mono-tech font-bold text-red-700">{m.product}</td>
+                <td class="py-3 pr-3"><span class="rounded bg-red-600 px-2 py-0.5 text-[10px] font-extrabold text-white whitespace-nowrap">{m.severity}</span></td>
+                <td class="py-3 text-slate-700 text-xs leading-relaxed">
+                  {m.effect} <span class="block text-slate-500 font-mono-tech mt-0.5">Sites: {m.workplace}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Prevention Rules + Copyable Wall Notice -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-950 font-display">4 Shop-Floor Rules That Stop Accidental Mixing</h2>
+        <ul class="space-y-2 text-sm text-slate-700">
+          <li>• <strong>Never reuse a bottle for a different chemical</strong>—residual bleach or acid clings to trigger tubes and reacts on the first spray.</li>
+          <li>• <strong>Separate acids, caustics, and oxidizers on different shelves</strong> (never store muriatic acid next to bleach or Cal-Hypo pool chlorine).</li>
+          <li>• <strong>Print bilingual EN + ES labels</strong> on BS5609 waterproof polyester (<a href="/sizes/avery-5163/" class="underline font-semibold text-amber-700">Avery 5163 / 60506</a>) so every shift reads the red "DO NOT MIX / NO MEZCLAR" line.</li>
+          <li>• <strong>Audit custodial closets weekly</strong> and discard any bottle missing a legible OSHA 29 CFR 1910.1200 label.</li>
+        </ul>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-950 font-display">Copyable Bilingual Closet Wall Notice (EN / ES)</h2>
+        <pre class="overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs font-mono-tech text-amber-300 leading-relaxed"><code>DANGER / PELIGRO — CHEMICAL MIXING RULES:
+1. NEVER mix Bleach with Ammonia, Vinegar, or Acid Cleaners.
+   NUNCA mezcle Cloro con Amoníaco, Vinagre ni Ácidos.
+2. NEVER pour chemicals into unlabeled spray bottles.
+   NUNCA llene botellas sin etiqueta OSHA GHS.
+3. Rinse eyes 15 min &amp; call Poison Control: 1-800-222-1222.</code></pre>
+      </section>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Chemicals Not to Mix — Frequently Asked Questions</h2>
+      <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        {faqSchema.mainEntity.map((item) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+            <h3 class="font-bold text-slate-950">{item.name}</h3>
+            <p>{item.acceptedAnswer.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <div class="rounded-2xl bg-slate-950 text-white p-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold font-display">Label every bottle on your cart with EN + ES Do-Not-Mix warnings</h2>
+        <p class="text-xs text-slate-300 mt-1">One-time $19.90 Pro Pack — print 10 waterproof labels per Avery 5163 sheet at 300 DPI.</p>
+      </div>
+      <a href="/maker/" class="rounded-xl bg-amber-500 hover:bg-amber-400 px-5 py-3 text-xs font-extrabold text-slate-950">
+        Open SprayLabel Studio →
+      </a>
+    </div>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('btn-print-mix-chart');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'tool_complete', path: location.pathname, meta: 'mix_chart_print_pdf' }),
+          }).catch(function () {});
+          window.print();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

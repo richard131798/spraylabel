@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { GHS_PICTOGRAMS, renderGhsDiamondSvg } from '../data/ghs-pictograms';
+
+const datasetSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: '2026 OSHA 29 CFR 1910.1200 HazCom Secondary Container Labeling Benchmark & Penalty Reference',
+  description: 'Structured 2026 US OSHA Hazard Communication penalty schedule, all 9 official GHS red-diamond pictograms, and secondary container workplace labeling rules.',
+  url: `${SITE.url}/osha-ghs-benchmark-2026/`,
+  creator: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is the maximum OSHA penalty for unlabeled secondary chemical containers?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'OSHA serious violations under 29 CFR 1910.1200 (Hazard Communication) carry statutory penalties exceeding $16,131 per violation, with willful or repeat citations exceeding $161,323 per violation.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What is the OSHA immediate-use exemption for secondary containers?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under 29 CFR 1910.1200(f)(8), a portable container does not require a label ONLY if the hazardous chemical is transferred from a labeled container and intended strictly for the immediate use of the single employee who performs the transfer within their current work shift.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="2026 OSHA HazCom Secondary Container Rules & 9 GHS Pictograms Table"
+  description="Complete 2026 OSHA 29 CFR 1910.1200 benchmark table: penalty tiers, all 9 GHS red-diamond pictograms, immediate-use exemption rules, and waterproof label standards."
+  jsonLd={[datasetSchema, faqSchema]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="space-y-3 border-b border-slate-200 pb-6">
+      <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">2026 Canonical Reference Table</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">
+        OSHA 29 CFR 1910.1200 Secondary Container Benchmark &amp; 9 GHS Pictograms
+      </h1>
+      <p class="text-sm sm:text-base text-slate-700 leading-relaxed max-w-3xl">
+        Hazard Communication (29 CFR 1910.1200) is consistently the <strong>#2 most-cited OSHA General Industry standard</strong> across US restaurants, auto shops, cleaning companies, clinics, and warehouses. Use this reference table to audit your workplace spray bottles, pitchers, and bulk tanks.
+      </p>
+    </div>
+
+    <!-- Table 1: 9 Official GHS Pictograms -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-950 font-display">1. All 9 Official OSHA / UN GHS Red-Diamond Pictograms</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 text-[11px] uppercase font-mono-tech text-slate-500">
+              <th class="py-2 pr-3">Symbol</th>
+              <th class="py-2 pr-3">Code &amp; Name</th>
+              <th class="py-2 pr-3">Hazard Class</th>
+              <th class="py-2">Common Workplace Examples</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {Object.values(GHS_PICTOGRAMS).map((g) => (
+              <tr>
+                <td class="py-2.5 pr-3"><span set:html={renderGhsDiamondSvg(g.code, 38)} /></td>
+                <td class="py-2.5 pr-3 font-bold text-slate-950 whitespace-nowrap">{g.code}<br /><span class="font-normal text-slate-600">{g.name}</span></td>
+                <td class="py-2.5 pr-3 text-slate-700">{g.description}</td>
+                <td class="py-2.5 text-slate-600">{g.examples}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Table 2: OSHA Penalty & Requirement Comparison -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-950 font-display">2. Primary vs. Secondary Container Requirements (29 CFR 1910.1200)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 text-[11px] uppercase font-mono-tech text-slate-500">
+              <th class="py-2 pr-4">Requirement</th>
+              <th class="py-2 pr-4">Shipped / Manufacturer Container (1910.1200(f)(1))</th>
+              <th class="py-2">Workplace Secondary Container (1910.1200(f)(6))</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-800">Product Identifier</th>
+              <td class="py-2.5 pr-4">Mandatory (exact SDS match)</td>
+              <td class="py-2.5 font-semibold text-slate-950">Mandatory (exact SDS match)</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-800">Signal Word &amp; Hazard Info</th>
+              <td class="py-2.5 pr-4">Mandatory (DANGER or WARNING + full H-statements)</td>
+              <td class="py-2.5 font-semibold text-slate-950">Mandatory (general or specific physical &amp; health hazards via words, pictures, or symbols)</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-800">Supplier Name &amp; Address</th>
+              <td class="py-2.5 pr-4">Mandatory</td>
+              <td class="py-2.5">Optional on workplace spray bottles (must be in facility SDS binder)</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-800">Immediate-Use Exemption</th>
+              <td class="py-2.5 pr-4">Not applicable</td>
+              <td class="py-2.5">Applies ONLY if 1 employee fills and uses 100% of container within their single shift and never leaves it unattended</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-800">Serious / Repeat Citation Ceiling</th>
+              <td class="py-2.5 pr-4" colspan="2">$16,131+ per serious violation · $161,323+ per willful or repeat violation (inflation-adjusted federal OSHA schedule)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-950 font-display">3. 2026 Rapid Workplace Audit Checklist (Under 10 Minutes)</h2>
+      <ul class="space-y-2 text-sm text-slate-700">
+        <li>• Walk every prep counter, custodial closet, service bay, and lab bench—pull any bottle labeled only with Sharpie or masking tape.</li>
+        <li>• Verify that every workplace secondary label lists the exact SDS Product Identifier, Signal Word (DANGER or WARNING), red-diamond GHS pictograms, and key handling warnings.</li>
+        <li>• Confirm that high-risk incompatibilities (bleach + ammonia, muriatic acid + Cal-Hypo pool chlorine) carry bold "DO NOT MIX" warnings and bilingual EN+ES text where staff speak Spanish.</li>
+        <li>• Replace smudged paper stickers with 300 DPI BS5609 waterproof polyester sheets (<a href="/sizes/avery-5163/" class="underline font-semibold text-amber-700">Avery 5163 / 60506</a> or <a href="/sizes/avery-5164/" class="underline font-semibold text-amber-700">Avery 5164</a>).</li>
+      </ul>
+      <pre class="overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs font-mono-tech text-slate-100 leading-relaxed"><code>OSHA 29 CFR 1910.1200(f)(6) SECONDARY LABEL MINIMUM SPEC:
+[1] Product Identifier (exact match to facility SDS binder)
+[2] Words, pictures, symbols, or combination providing general/specific hazards
+[3] Legible in English (add Spanish EN+ES for bilingual teams)
+[4] Durable against chemical splashes &amp; wipes (waterproof polyester @ 300 DPI)</code></pre>
+    </section>
+
+    <div class="rounded-2xl bg-slate-950 text-white p-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold font-display">Ready to audit &amp; label your workplace bottles?</h2>
+        <p class="text-xs text-slate-300 mt-1">Batch-paste your chemical list and export a 300 DPI Avery 5163 / 5164 PDF in under 60 seconds.</p>
+      </div>
+      <a href="/maker/" class="rounded-xl bg-amber-500 hover:bg-amber-400 px-5 py-3 text-xs font-extrabold text-slate-950">
+        Open SprayLabel Studio →
+      </a>
+    </div>
+  </article>
+</BaseLayout>

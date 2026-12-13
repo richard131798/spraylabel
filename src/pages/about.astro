@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+<BaseLayout
+  title={`About ${SITE.name} — OSHA GHS Secondary Container Label Studio`}
+  description={`About ${SITE.name}: why we built a fast, privacy-first OSHA 29 CFR 1910.1200 GHS spray bottle & NFPA 704 label maker with zero monthly EHS subscription.`}
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed text-slate-700">
+    <header class="border-b border-slate-200 pb-6 space-y-2">
+      <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">About SprayLabel</p>
+      <h1 class="text-3xl font-bold text-slate-950 font-display">Built for Small Workplaces That Refuse to Pay $199/Month Just to Label Spray Bottles</h1>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Why We Built SprayLabel</h2>
+      <p>
+        Every restaurant kitchen, janitorial crew, auto repair bay, nail salon, dental clinic, and warehouse transfers bulk chemicals into secondary spray bottles, pitchers, and pails every single week. Under <strong>OSHA Hazard Communication Standard 29 CFR 1910.1200(f)(6)</strong>, leaving those bottles unlabeled—or scribbling a single word in fading marker—exposes small businesses to serious inspection citations exceeding $16,131 per violation and creates preventable chemical mixing injuries.
+      </p>
+      <p>
+        Yet traditional options forced small teams into a bad trade-off: either pay $149–$299/month for bloated enterprise EHS software, wait five days for expensive pre-printed rolls of a single chemical, or fight clunky login-walled online label editors. {SITE.name} solves that gap with a fast, 100% browser-local label studio pre-loaded with 30+ common workplace chemicals, official red-diamond GHS pictograms, NFPA 704 fire diamonds, and exact 300 DPI multi-up PDF calibration for Avery 5163, Avery 5164, Avery 22806, and commercial thermal printers.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">100% Browser-Local Privacy &amp; One-Time Pricing</h2>
+      <p>
+        All SVG rendering, NFPA 704 formatting, and 300 DPI PDF generation happens locally inside your browser—we never store your facility chemical inventory, company name, or custom SDS notes on remote servers. Previewing chemicals, checking NFPA ratings, and downloading watermarked draft PNGs are free. Upgrading to {SITE.productName} is a single one-time {SITE.priceDisplay} purchase with zero recurring subscription and no account signup required.
+      </p>
+    </section>
+
+    <section class="rounded-2xl border border-amber-300 bg-amber-50/70 p-5 space-y-2">
+      <h2 class="text-base font-bold text-amber-950 font-display">Important SDS Verification &amp; Compliance Disclaimer</h2>
+      <p class="text-xs sm:text-sm text-amber-950/90">
+        {SITE.name} is a label design and formatting utility—not a legal or certified industrial hygiene consultancy. Chemical hazard classifications, signal words, pictograms, and NFPA 704 ratings can vary by manufacturer, concentration, and blend. Before printing and applying any secondary container label in your facility, always verify all fields against <strong>Section 2 (Hazard Identification)</strong> and <strong>Section 15/16</strong> of your specific supplier’s current Safety Data Sheet (SDS).
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Contact &amp; Support</h2>
+      <p>
+        Missing a specific workplace chemical, need a custom Avery/thermal die-cut sheet, or have a billing question? Email us directly at{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-amber-700 underline">{SITE.email}</a>—we reply within one business day.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

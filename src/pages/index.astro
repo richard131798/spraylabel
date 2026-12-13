@@ -1,0 +1,340 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { CHEMICALS, INDUSTRY_PACKS, LABEL_FORMATS } from '../data/chemicals';
+import { renderGhsDiamondSvg, renderNfpaDiamondSvg } from '../data/ghs-pictograms';
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE.productName,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web Browser',
+  url: `${SITE.url}/`,
+  image: `${SITE.url}/og-cover.png`,
+  description: SITE.description,
+  offers: {
+    '@type': 'Offer',
+    price: SITE.priceUsd.toFixed(2),
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+    url: `${SITE.url}/maker/`,
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'When does OSHA require a secondary container label on a spray bottle?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under OSHA 29 CFR 1910.1200(f)(6), any workplace chemical transferred from its manufacturer container into a spray bottle, pitcher, or drum requires a compliant workplace label unless the person who poured it uses the entire bottle during their single shift and never leaves it unattended.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which Avery and thermal label sheets does SprayLabel support?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'SprayLabel exports exact 300 DPI multi-up PDFs for Avery 5163 / UltraDuty 60506 (2" × 4", 10-up), Avery 5164 / 60505 (3.33" × 4", 6-up), Avery 22806 (2" × 2", 12-up), plus 4" × 6" and 2.25" × 4" direct thermal rolls for Rollo, Zebra, and DYMO.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Is SprayLabel a monthly EHS subscription?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. Previewing, chemical SDS lookup, NFPA 704 generation, and draft PNG downloads are free. Unlocking clean 300 DPI multi-up PDF sheets, EN+ES bilingual labels, and batch bottle queues is a one-time $19.90 purchase with no recurring fee and no account required.',
+      },
+    },
+  ],
+};
+
+const heroSpecs = ['bleach', 'quat-sanitizer', 'isopropyl-alcohol-70', 'brake-cleaner']
+  .map((slug) => CHEMICALS.find((c) => c.slug === slug))
+  .filter(Boolean);
+
+const featuredChems = CHEMICALS.slice(0, 12);
+---
+
+<BaseLayout
+  title="SprayLabel — OSHA GHS Spray Bottle Label Maker"
+  description="Create OSHA 29 CFR 1910.1200 GHS spray bottle labels & NFPA 704 fire diamonds. 36 pre-loaded chemicals, EN+ES bilingual, 300 DPI Avery & thermal PDF."
+  jsonLd={[productSchema, faqSchema]}
+>
+  <!-- Hero Section with Live Interactive 4-Chemical Switcher -->
+  <section class="border-b border-slate-200 bg-slate-950 text-white">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 grid lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <p class="text-xs font-mono-tech uppercase tracking-widest text-amber-400 font-bold">
+          OSHA 29 CFR 1910.1200(f)(6) · Avery 5163 / 5164 &amp; Thermal 300 DPI
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.08] font-display">
+          OSHA GHS Secondary Container Labels, Ready to Print in 60 Seconds
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+          Faded Sharpie wipes off with 70% alcohol in 30 seconds and triggers <strong class="text-white">$16,131+ OSHA HazCom citations</strong>. Choose from <strong class="text-white">{CHEMICALS.length} pre-loaded workplace chemicals</strong>—complete with red-diamond GHS pictograms, NFPA 704 ratings, and optional <strong class="text-white">English + Spanish (EN/ES)</strong> warnings—then export exact 300 DPI Avery or thermal PDF sheets.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="/maker/" class="rounded-xl bg-amber-500 hover:bg-amber-400 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/15 transition">
+            Open Label Studio (Free Preview) →
+          </a>
+          <a href="/industries/" class="rounded-xl border border-slate-700 bg-slate-900 hover:border-slate-500 px-5 py-3.5 text-sm font-semibold text-slate-100 transition">
+            1-Click Industry Packs
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-400 pt-1 font-mono-tech">
+          <span>36 SDS Presets</span>
+          <span>•</span>
+          <span>EN + ES Bilingual</span>
+          <span>•</span>
+          <span>One-Time {SITE.priceDisplay} (No SaaS)</span>
+        </div>
+      </div>
+
+      <!-- Interactive 4-Bottle Specimen Switcher -->
+      <div class="lg:col-span-5 space-y-2.5">
+        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Sample workplace chemicals">
+          {heroSpecs.map((c, idx) => c && (
+            <button
+              type="button"
+              data-hero-tab={idx}
+              class={`cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${idx === 0 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              {c.shortName.split(' (')[0]}
+            </button>
+          ))}
+        </div>
+
+        {heroSpecs.map((c, idx) => c && (
+          <div data-hero-card={idx} class={`${idx === 0 ? '' : 'hidden'} rounded-2xl border-2 border-slate-700 bg-white p-5 text-slate-950 shadow-2xl space-y-3`}>
+            <div class={`rounded-lg py-1.5 text-center font-display text-2xl font-black tracking-[0.2em] ${c.signalWord === 'DANGER' ? 'bg-red-600 text-white' : 'bg-amber-500 text-slate-950'}`}>
+              {c.signalWord}
+            </div>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-base font-extrabold text-slate-950 leading-tight font-display">{c.name}</p>
+                <p class="text-[11px] font-mono-tech text-slate-500 mt-0.5">CAS {c.cas} · Secondary Container</p>
+              </div>
+              <div class="shrink-0" set:html={renderNfpaDiamondSvg(c.nfpa, 60)} />
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 shrink-0">
+                {c.pictograms.slice(0, 3).map((code) => <span set:html={renderGhsDiamondSvg(code, 44)} />)}
+              </div>
+              <div class="text-[11px] text-slate-700 leading-snug space-y-0.5 pl-1">
+                <p class="font-bold text-slate-950">• {c.hStatements[0]}</p>
+                <p class="font-bold text-red-700">• {c.pStatements[c.pStatements.length - 1]}</p>
+              </div>
+            </div>
+            <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between text-[10px] font-mono-tech text-slate-500">
+              <span>Avery UltraDuty 60506 / 5163 (2" × 4")</span>
+              <a href={`/maker/?chem=${c.slug}`} class="font-bold text-amber-700 hover:underline">Edit This Bottle →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 36 Pre-Loaded Workplace Chemicals Grid -->
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">Pre-Loaded SDS Database</p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-950 font-display mt-1">
+          Most-Printed Workplace Chemical Labels
+        </h2>
+      </div>
+      <a href="/chemicals/" class="text-sm font-bold text-amber-700 hover:text-amber-900 underline">
+        View all {CHEMICALS.length} chemicals →
+      </a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {featuredChems.map((c) => (
+        <a href={`/chemicals/${c.slug}/`} class="safety-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class={`rounded px-2 py-0.5 text-[10px] font-extrabold tracking-wider ${c.signalWord === 'DANGER' ? 'bg-red-600 text-white' : 'bg-amber-500 text-slate-950'}`}>
+                {c.signalWord}
+              </span>
+              <span class="text-[11px] font-mono-tech text-slate-500">CAS {c.cas}</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-950 font-display leading-snug">{c.shortName}</h3>
+            <p class="text-xs text-slate-600 line-clamp-2">{c.hStatements[0]}</p>
+          </div>
+          <div class="flex items-center justify-between border-t border-slate-100 pt-2.5">
+            <div class="flex items-center gap-1">
+              {c.pictograms.slice(0, 4).map((code) => (
+                <span set:html={renderGhsDiamondSvg(code, 26)} />
+              ))}
+            </div>
+            <span class="text-xs font-bold text-amber-700">Customize →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 8 Industry Compliance Packs with 1-Click Sheet Loader -->
+  <section class="border-y border-slate-200 bg-white py-12">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">1-Click Multi-Bottle Facility Kits</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-950 font-display mt-1">
+            Built for 8 High-Inspection Workplaces
+          </h2>
+        </div>
+        <a href="/industries/" class="text-sm font-bold text-amber-700 hover:text-amber-900 underline">
+          Compare all 8 industry packs →
+        </a>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {INDUSTRY_PACKS.map((ind) => (
+          <div class="safety-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <span class="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono-tech font-bold text-slate-700">
+                {ind.badge}
+              </span>
+              <h3 class="text-sm font-bold text-slate-950 font-display">
+                <a href={`/industries/${ind.slug}/`} class="hover:text-amber-700">{ind.shortName}</a>
+              </h3>
+              <p class="text-xs text-slate-600 leading-relaxed">{ind.summary}</p>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] font-bold">
+              <a href={`/maker/?pack=${ind.slug}`} class="text-amber-700 hover:underline">Load {ind.chemicalSlugs.length} bottles →</a>
+              <a href={`/industries/${ind.slug}/`} class="text-slate-500 hover:text-slate-900">Checklist</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Honest Cost Comparison Table + Pricing -->
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-7 space-y-5">
+        <div>
+          <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">Real-World Shop Comparison</p>
+          <h2 class="text-2xl font-bold text-slate-950 font-display mt-1">Why Sharpie &amp; Pre-Printed Rolls Cost More</h2>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 font-mono-tech text-slate-600">
+                <th class="p-3">Option</th>
+                <th class="p-3">Cost</th>
+                <th class="p-3">OSHA 1910.1200</th>
+                <th class="p-3">Mix 10 Bottles on 1 Sheet?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3 font-semibold text-slate-700">Sharpie on Spray Bottle</td>
+                <td class="p-3 font-mono-tech">$2</td>
+                <td class="p-3 text-red-700 font-bold">Fails audit (no hazards)</td>
+                <td class="p-3 text-slate-500">Dissolves in IPA/bleach</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-slate-700">Pre-Printed Roll (1 chem)</td>
+                <td class="p-3 font-mono-tech">$28–$45/roll</td>
+                <td class="p-3 text-emerald-700">Pass (if exact match)</td>
+                <td class="p-3 text-slate-500">No (1 chemical/roll + 5d ship)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-slate-700">Enterprise EHS SaaS</td>
+                <td class="p-3 font-mono-tech">$149–$299/mo</td>
+                <td class="p-3 text-emerald-700">Pass</td>
+                <td class="p-3 text-slate-500">Requires annual contract</td>
+              </tr>
+              <tr class="bg-amber-50/60">
+                <td class="p-3 font-extrabold text-slate-950">SprayLabel Pro Pack</td>
+                <td class="p-3 font-mono-tech font-extrabold text-amber-900">{SITE.priceDisplay} once</td>
+                <td class="p-3 text-emerald-800 font-bold">Pass (300 DPI + EN/ES)</td>
+                <td class="p-3 text-slate-950 font-bold">Yes — instant PDF today</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-slate-950 font-display">Supported Avery Sheet &amp; Thermal Sizes</h3>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            {LABEL_FORMATS.map((f) => (
+              <a href={`/sizes/${f.slug}/`} class="rounded-xl border border-slate-200 bg-white hover:border-amber-400 p-3 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900">{f.shortName}</span>
+                <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-mono-tech font-bold text-slate-700">{f.perPage}-up</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 rounded-2xl border-2 border-slate-900 bg-white p-6 space-y-4 shadow-md">
+        <span class="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-950">Company-Card Reimbursement Friendly</span>
+        <h2 class="text-2xl font-bold text-slate-950 font-display">{SITE.productName}</h2>
+        <div class="flex items-baseline gap-2">
+          <span class="text-4xl font-black text-slate-950 font-display">{SITE.priceDisplay}</span>
+          <span class="text-xs text-slate-500 font-semibold">one-time · zero subscription</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Pay once, print unlimited 300 DPI labels for every spray bottle, jug, and drum across your facility. Instant email receipt included for bookkeeping.
+        </p>
+        <ul class="space-y-2 text-xs text-slate-800 font-medium">
+          <li>✓ Clean watermark-free 300 DPI PDF sheets &amp; single PNGs</li>
+          <li>✓ Exact Avery 5163 / 5164 / 22806 &amp; Rollo/Zebra thermal sizing</li>
+          <li>✓ English + Spanish (EN/ES) bilingual warning toggle</li>
+          <li>✓ Multi-bottle batch paste (mix 10 chemicals on 1 sheet)</li>
+          <li>✓ NFPA 704 Fire Diamond &amp; HMIS bar built in</li>
+        </ul>
+        <a href="/maker/" class="block w-full text-center rounded-xl bg-slate-950 hover:bg-slate-800 px-4 py-3 text-sm font-bold text-amber-400 transition">
+          Try Free Live Preview First →
+        </a>
+      </div>
+    </div>
+
+    <!-- GEO Benchmark CTA -->
+    <div class="rounded-2xl border border-slate-200 bg-slate-900 text-white p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <p class="text-xs font-mono-tech uppercase tracking-wider text-amber-400 font-bold">2026 Compliance Reference</p>
+        <h2 class="text-xl sm:text-2xl font-bold font-display">OSHA 29 CFR 1910.1200 Fine Schedule &amp; 9 GHS Pictograms Table</h2>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Need a staff training handout or audit cheat sheet? View our structured 2026 OSHA HazCom penalty tiers, immediate-use exemptions, and free embeddable NFPA 704 tool.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <a href="/osha-ghs-benchmark-2026/" class="rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950">
+          View 2026 OSHA Table →
+        </a>
+        <a href="/nfpa-704-calculator/" class="rounded-xl border border-slate-600 hover:border-slate-400 px-4 py-2.5 text-xs font-bold text-white">
+          Free NFPA 704 Tool
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var tabs = document.querySelectorAll('[data-hero-tab]');
+      var cards = document.querySelectorAll('[data-hero-card]');
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          var idx = t.getAttribute('data-hero-tab');
+          tabs.forEach(function (b) {
+            var active = b.getAttribute('data-hero-tab') === idx;
+            b.className = 'cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ' + (active ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+          });
+          cards.forEach(function (c) {
+            c.classList.toggle('hidden', c.getAttribute('data-hero-card') !== idx);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

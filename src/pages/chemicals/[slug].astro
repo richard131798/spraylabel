@@ -1,0 +1,289 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { CHEMICALS, getIndustryBySlug, getFormatBySlug } from '../../data/chemicals';
+import { GHS_PICTOGRAMS, renderGhsDiamondSvg, renderNfpaDiamondSvg } from '../../data/ghs-pictograms';
+
+export function getStaticPaths() {
+  return CHEMICALS.map((chem) => ({
+    params: { slug: chem.slug },
+    props: { chem },
+  }));
+}
+
+const { chem } = Astro.props;
+const recFmt = getFormatBySlug(chem.recommendedFormat);
+const relatedIndustries = chem.industries.map((s) => getIndustryBySlug(s)).filter(Boolean);
+const relatedChems = CHEMICALS.filter((c) => c.slug !== chem.slug && c.category === chem.category).slice(0, 4);
+
+const plainTextLabel = [
+  `SIGNAL WORD: ${chem.signalWord}`,
+  `PRODUCT IDENTIFIER: ${chem.name}`,
+  `CAS NUMBER: ${chem.cas}`,
+  `GHS PICTOGRAMS: ${chem.pictograms.map((c) => `${c} (${GHS_PICTOGRAMS[c]?.shortName || c})`).join(', ')}`,
+  `NFPA 704: Health ${chem.nfpa.h} | Fire ${chem.nfpa.f} | Instability ${chem.nfpa.i}${chem.nfpa.s ? ` | Special ${chem.nfpa.s}` : ''}`,
+  `HAZARDS: ${chem.hStatements.join(' ; ')}`,
+  `PRECAUTIONS: ${chem.pStatements.join(' ; ')}`,
+].join('\n');
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: chem.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Chemicals', item: `${SITE.url}/chemicals/` },
+    { '@type': 'ListItem', position: 3, name: chem.shortName, item: `${SITE.url}/chemicals/${chem.slug}/` },
+  ],
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: `${chem.name} — OSHA GHS Secondary Container Label`,
+  description: `OSHA 29 CFR 1910.1200 GHS secondary container hazard reference and 300 DPI printable label for ${chem.name} (CAS ${chem.cas}).`,
+  url: `${SITE.url}/chemicals/${chem.slug}/`,
+  image: `${SITE.url}/og-cover.png`,
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const pageTitle = `${chem.shortName} OSHA GHS Label`;
+const pageDesc = `Print OSHA 1910.1200 GHS labels for ${chem.shortName} (CAS ${chem.cas}): ${chem.signalWord}, ${chem.pictograms.join('/')}, NFPA ${chem.nfpa.h}-${chem.nfpa.f}-${chem.nfpa.i}. 300 DPI PDF.`.slice(0, 158);
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} jsonLd={[faqSchema, breadcrumbSchema, articleSchema]}>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-slate-900">Home</a>
+      <span>/</span>
+      <a href="/chemicals/" class="hover:text-slate-900">Chemicals</a>
+      <span>/</span>
+      <span class="text-slate-900 font-semibold">{chem.shortName}</span>
+    </nav>
+
+    <!-- Header + Specimen Card -->
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class={`rounded px-2.5 py-0.5 text-xs font-extrabold tracking-wider ${chem.signalWord === 'DANGER' ? 'bg-red-600 text-white' : 'bg-amber-500 text-slate-950'}`}>
+            {chem.signalWord}
+          </span>
+          <span class="rounded bg-slate-200 px-2.5 py-0.5 text-xs font-mono-tech font-bold text-slate-800">CAS {chem.cas}</span>
+          <span class="text-xs text-slate-500 font-medium">{chem.category}</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold text-slate-950 font-display leading-tight">
+          {chem.name} — OSHA GHS Secondary Container Label
+        </h1>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+          {chem.workplaceNote} <strong>Typical workplace dilution:</strong> {chem.dilution}
+        </p>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <strong>Key audit watchpoint:</strong> {chem.inspectionTrap} Calibrated at <strong>300 DPI</strong> for {recFmt ? recFmt.name : 'Avery 5163 (2" × 4")'} waterproof polyester sheets with optional English + Spanish (EN/ES) bilingual hazard warnings.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href={`/maker/?chem=${chem.slug}`} class="rounded-xl bg-slate-950 hover:bg-slate-800 px-5 py-3 text-sm font-bold text-amber-400 shadow-xs transition">
+            Customize &amp; Print {chem.shortName} Label →
+          </a>
+          {recFmt && (
+            <a href={`/sizes/${recFmt.slug}/`} class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-800">
+              Print Spec: {recFmt.shortName} ({recFmt.perPage}-up)
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Specimen Visual -->
+      <div class="lg:col-span-5 rounded-2xl border-2 border-slate-900 bg-white p-5 space-y-3 shadow-md">
+        <div class={`rounded-lg py-1.5 text-center font-display text-xl font-black tracking-[0.2em] ${chem.signalWord === 'DANGER' ? 'bg-red-600 text-white' : 'bg-amber-500 text-slate-950'}`}>
+          {chem.signalWord}
+        </div>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-sm font-extrabold text-slate-950 font-display">{chem.name}</p>
+            <p class="text-[11px] font-mono-tech text-slate-500">CAS {chem.cas}{chem.formula ? ` · ${chem.formula}` : ''}</p>
+          </div>
+          <div class="shrink-0" set:html={renderNfpaDiamondSvg(chem.nfpa, 60)} />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          {chem.pictograms.map((code) => (
+            <span set:html={renderGhsDiamondSvg(code, 46)} />
+          ))}
+        </div>
+        <ul class="border-t border-slate-200 pt-2.5 space-y-1 text-[11px] text-slate-800">
+          {chem.hStatements.map((h) => (
+            <li class="font-semibold">• {h}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Structured SDS Reference Table -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-950 font-display">OSHA 29 CFR 1910.1200 Hazard &amp; Print Spec Table</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-700 w-48">Product Identifier</th>
+              <td class="py-2.5 text-slate-950 font-semibold">{chem.name}</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-700">CAS Registry Number</th>
+              <td class="py-2.5 font-mono-tech text-slate-900">{chem.cas}</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-700">OSHA Signal Word</th>
+              <td class="py-2.5 font-extrabold text-red-700">{chem.signalWord}</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-700">Required GHS Pictograms</th>
+              <td class="py-2.5 text-slate-900">
+                {chem.pictograms.map((code) => `${code} (${GHS_PICTOGRAMS[code]?.name || code})`).join(' · ')}
+              </td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-700">NFPA 704 Fire Diamond</th>
+              <td class="py-2.5 font-mono-tech text-slate-900">
+                Health: {chem.nfpa.h}/4 · Flammability: {chem.nfpa.f}/4 · Instability: {chem.nfpa.i}/4{chem.nfpa.s ? ` · Special: ${chem.nfpa.s}` : ''}
+              </td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-700">HMIS Classification</th>
+              <td class="py-2.5 font-mono-tech text-slate-900">
+                H:{chem.hmis.h} · F:{chem.hmis.f} · Physical:{chem.hmis.p} · PPE Code: {chem.hmis.ppe}
+              </td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-bold text-slate-700">Typical Workplace Dilution</th>
+              <td class="py-2.5 text-slate-800">{chem.dilution}</td>
+            </tr>
+            {recFmt && (
+              <tr>
+                <th class="py-2.5 pr-4 font-bold text-slate-700">Recommended Label Stock</th>
+                <td class="py-2.5 text-slate-800">{recFmt.name} ({recFmt.widthIn}" × {recFmt.heightIn}", {recFmt.perPage} labels/sheet @ 300 DPI)</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Precautionary Guidance & Common Inspection Pitfall -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-950 font-display">Precautionary &amp; Application Checklist</h2>
+        <ul class="space-y-2 text-sm text-slate-700">
+          {chem.pStatements.map((p) => (
+            <li class="flex items-start gap-2">
+              <span class="text-amber-600 font-bold mt-0.5">▸</span>
+              <span>{p}</span>
+            </li>
+          ))}
+          <li class="flex items-start gap-2">
+            <span class="text-amber-600 font-bold mt-0.5">▸</span>
+            <span>Wipe the spray bottle clean with alcohol and let dry 60 seconds before applying a BS5609 waterproof polyester label so adhesive bonds permanently.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-amber-600 font-bold mt-0.5">▸</span>
+            <span>Print at <strong>100% Actual Size</strong> (300 DPI) on US Letter 8.5" × 11" sheets—never select "Fit to Page" in your PDF viewer.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="rounded-2xl border border-amber-300 bg-amber-50/70 p-6 space-y-3">
+        <h2 class="text-lg font-bold text-amber-950 font-display">Common OSHA Inspection Pitfall</h2>
+        <p class="text-sm text-amber-950/90 leading-relaxed">{chem.inspectionTrap}</p>
+        <p class="text-xs text-amber-900 leading-relaxed">
+          <strong>SDS Verification Standard:</strong> Chemical concentrations and proprietary additives vary across manufacturers. Always confirm your printed Signal Word, GHS pictograms, and NFPA 704 ratings against <strong>Section 2</strong> and <strong>Section 15/16</strong> of your supplier’s exact Safety Data Sheet (SDS).
+        </p>
+        <div class="pt-1">
+          <a href={`/maker/?chem=${chem.slug}`} class="inline-block rounded-lg bg-slate-950 px-4 py-2 text-xs font-bold text-amber-400 hover:bg-slate-800">
+            Open in 300 DPI Label Maker ({SITE.priceDisplay} One-Time Pro) →
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Copyable SDS Text Reference Block -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-slate-950 font-display">Copyable SDS Binder &amp; Plain-Text Label Summary</h2>
+        <button id="btn-copy-sds" type="button" class="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800">
+          Copy Text Block
+        </button>
+      </div>
+      <pre id="sds-plain-block" class="overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs font-mono-tech text-slate-100 leading-relaxed"><code>{plainTextLabel}</code></pre>
+    </section>
+
+    <!-- FAQs -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-950 font-display">Frequently Asked Questions: {chem.shortName} Labeling</h2>
+      <div class="space-y-4">
+        {chem.faqs.map((f) => (
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-slate-950">{f.q}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold text-slate-950">What paper stock should I use for {chem.shortName} spray bottles?</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Use waterproof, chemical-resistant polyester or polypropylene labels (such as Avery UltraDuty 60506 2" × 4" or OnlineLabels OL125 LP) printed on a laser printer. Standard office paper smears within 48 hours of chemical drips and fails OSHA legibility checks.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Related Industries & Chemicals -->
+    <div class="grid md:grid-cols-2 gap-6">
+      {relatedIndustries.length > 0 && (
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-950 uppercase tracking-wider font-mono-tech">Workplaces Using {chem.shortName}</h2>
+          <div class="flex flex-wrap gap-2">
+            {relatedIndustries.map((ind) => ind && (
+              <a href={`/industries/${ind.slug}/`} class="rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-400 px-3 py-1.5 text-xs font-semibold text-slate-800">
+                {ind.shortName} Pack →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+      {relatedChems.length > 0 && (
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-950 uppercase tracking-wider font-mono-tech">Related {chem.category} Labels</h2>
+          <div class="flex flex-wrap gap-2">
+            {relatedChems.map((rc) => (
+              <a href={`/chemicals/${rc.slug}/`} class="rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-400 px-3 py-1.5 text-xs font-semibold text-slate-800">
+                {rc.shortName} →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('btn-copy-sds');
+      var pre = document.getElementById('sds-plain-block');
+      if (btn && pre) {
+        btn.addEventListener('click', function () {
+          navigator.clipboard.writeText(pre.innerText || '').then(function () {
+            btn.textContent = '✓ Copied';
+            setTimeout(function () { btn.textContent = 'Copy Text Block'; }, 1800);
+          }).catch(function () {});
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

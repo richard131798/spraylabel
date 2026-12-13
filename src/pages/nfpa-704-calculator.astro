@@ -1,0 +1,552 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { CHEMICALS } from '../data/chemicals';
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'NFPA 704 Diamond Generator',
+  applicationCategory: 'UtilityApplication',
+  operatingSystem: 'Any (Browser-Local)',
+  url: `${SITE.url}/nfpa-704-calculator/`,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description:
+    'Free browser-local NFPA 704 fire diamond generator with 30+ workplace chemical presets, 0–4 color codes, instant 1200px PNG & vector SVG downloads, and 300 DPI printable Avery PDF sheets.',
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'NFPA 704 Diamond Generator', item: `${SITE.url}/nfpa-704-calculator/` },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What do the 4 colors and 0–4 ratings on an NFPA 704 Fire Diamond mean?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Blue (left) shows Health Hazard (0 = normal, 4 = deadly), Red (top) shows Flammability (0 = will not burn, 4 = flash point below 73°F), Yellow (right) shows Instability/Reactivity (0 = stable, 4 = may detonate at room temp), and White (bottom) flags Special Hazards such as OX (Oxidizer), W with a horizontal bar (Water Reactive), or SA (Simple Asphyxiant).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How do I export a printable SVG, PNG, or PDF NFPA 704 diamond?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Select a workplace chemical preset or click the 0–4 rating buttons above, then click Download 1200×1200 PNG or Download Vector SVG for free instant files. To print compliant multi-label Avery 5163/5164 PDF sheets with OSHA GHS pictograms alongside your diamond, click Open in Printable OSHA/GHS Spray Bottle Label Maker.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How is NFPA 704 numbering different from OSHA GHS Category numbers?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'They run in opposite directions. In NFPA 704, 4 is the MOST severe hazard and 0 is minimal. In OSHA GHS (29 CFR 1910.1200), Category 1 is the MOST severe and Category 4 or 5 is the least severe. Always verify NFPA scores from Section 15 or 16 of your supplier SDS rather than copying GHS categories.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What do OX, W with a slash, and SA mean in the white NFPA 704 quadrant?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'NFPA 704 officially authorizes only three symbols in the white bottom quadrant: OX (Oxidizer, such as bleach or hydrogen peroxide), W with a horizontal strike-through bar (reacts unusually or dangerously with water), and SA (Simple Asphyxiant gas like nitrogen or CO2). Codes like COR or ALK are non-standard facility additions.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can an NFPA 704 diamond replace an OSHA GHS spray bottle label?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. NFPA 704 communicates acute emergency-response hazards to firefighters, whereas OSHA 29 CFR 1910.1200(f)(6) requires workplace secondary containers to display the chemical product identifier plus general physical and health hazard information. Print your NFPA diamond together with full GHS signal words and pictograms for audit-ready bottles.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="NFPA 704 Diamond Generator — Free Printable PDF, PNG & SVG"
+  description="Free NFPA 704 diamond generator for chemical bottles, drums & lab doors. Instant 30+ workplace presets, 0–4 color codes & free PNG/SVG or 300 DPI PDF."
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="space-y-2 border-b border-slate-200 pb-6">
+      <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">Free Fire-Code Tool · NFPA 704 &amp; OSHA 29 CFR 1910.1200</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">
+        NFPA 704 Diamond Generator &amp; Printable Fire Diamond
+      </h1>
+      <p class="text-sm text-slate-600 max-w-3xl leading-relaxed">
+        Generate an exact <strong>NFPA 704 hazard diamond</strong> (Blue Health 0–4, Red Flammability 0–4, Yellow Instability 0–4, White Special <code>OX</code>/<code>W̶</code>/<code>SA</code>) for chemical cabinets, 5-gallon carboys, and spray bottles. Download a free <strong>1200px PNG or crisp vector SVG</strong> immediately, or push straight into 300 DPI printable Avery PDF sheets. Remember: <strong>NFPA 4 = most severe</strong> (the opposite of OSHA GHS Category 1).
+      </p>
+    </div>
+
+    <div data-mf-track="tool-workbench" class="grid md:grid-cols-12 gap-6 items-start">
+      <div class="md:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+        <!-- Quick-Fill From Workplace Chemical (Zero native <select> dead-clicks) -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="nfpa-chem-search" class="text-xs font-bold text-slate-900">Quick-Fill From Workplace Chemical</label>
+            <button
+              id="btn-toggle-chem-list"
+              type="button"
+              aria-expanded="false"
+              class="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-800 transition"
+            >
+              Browse all {CHEMICALS.length} chemicals ▾
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="nfpa-quick-chips">
+            <button type="button" data-slug="bleach" data-nfpa="3|0|1|OX" class="nfpa-chip cursor-pointer rounded-lg border border-amber-500 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-900 transition">Bleach (3-0-1 OX)</button>
+            <button type="button" data-slug="isopropyl-alcohol-70" data-nfpa="1|3|0|" class="nfpa-chip cursor-pointer rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition">Isopropyl Alcohol (1-3-0)</button>
+            <button type="button" data-slug="acetone" data-nfpa="1|3|0|" class="nfpa-chip cursor-pointer rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition">Acetone (1-3-0)</button>
+            <button type="button" data-slug="muriatic-acid" data-nfpa="3|0|1|COR" class="nfpa-chip cursor-pointer rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition">Muriatic Acid (3-0-1 COR)</button>
+            <button type="button" data-slug="hydrogen-peroxide-3" data-nfpa="2|0|1|OX" class="nfpa-chip cursor-pointer rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition">Hydrogen Peroxide (2-0-1 OX)</button>
+            <button type="button" data-slug="brake-cleaner" data-nfpa="2|3|0|" class="nfpa-chip cursor-pointer rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition">Brake Cleaner (2-3-0)</button>
+          </div>
+          <div class="relative">
+            <input
+              id="nfpa-chem-search"
+              name="nfpaChemicalSearch"
+              type="search"
+              autocomplete="off"
+              placeholder={`Search ${CHEMICALS.length} chemicals (e.g. ammonia, quat, degreaser, chlorine)...`}
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 focus:outline-none px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-500"
+            />
+          </div>
+          <div
+            id="nfpa-chem-drawer"
+            class="hidden max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5"
+          >
+            {CHEMICALS.map((c) => (
+              <button
+                type="button"
+                data-slug={c.slug}
+                data-search={`${c.shortName} ${c.name} ${c.cas}`.toLowerCase()}
+                data-nfpa={`${c.nfpa.h}|${c.nfpa.f}|${c.nfpa.i}|${c.nfpa.s || ''}`}
+                class="nfpa-chem-item cursor-pointer flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white hover:border-amber-500 hover:bg-amber-50 px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-800 transition"
+              >
+                <span class="truncate">{c.shortName}</span>
+                <span class="shrink-0 font-mono-tech text-[10px] text-slate-500">
+                  {c.nfpa.h}-{c.nfpa.f}-{c.nfpa.i}{c.nfpa.s ? ` ${c.nfpa.s}` : ''}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Hidden semantic fields kept synced for accessibility & scripts -->
+        <input id="nc-h" name="nfpaHealth" type="hidden" value="3" />
+        <input id="nc-f" name="nfpaFlammability" type="hidden" value="0" />
+        <input id="nc-i" name="nfpaInstability" type="hidden" value="1" />
+        <input id="nc-s" name="nfpaSpecial" type="hidden" value="OX" />
+
+        <!-- Tactile 1-Click NFPA 704 Rating Buttons -->
+        <div class="grid sm:grid-cols-2 gap-4 pt-1 border-t border-slate-100">
+          <!-- Health (Blue) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-blue-700">Health (Blue · Left)</span>
+              <span id="nc-h-badge" class="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-mono-tech font-bold text-blue-800">3</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Health Hazard Rating">
+              {[0, 1, 2, 3, 4].map((v) => (
+                <button
+                  type="button"
+                  data-nfpa-field="h"
+                  data-val={String(v)}
+                  aria-pressed={v === 3 ? 'true' : 'false'}
+                  class={`nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition ${v === 3 ? 'bg-blue-600 text-white border-blue-700 shadow-xs' : 'bg-white text-slate-800 border-slate-300 hover:border-blue-500 hover:bg-blue-50'}`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+            <p id="nc-h-desc" class="text-[11px] text-slate-600 leading-snug">3 — Extreme danger / serious injury</p>
+          </div>
+
+          <!-- Flammability (Red) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-red-700">Flammability (Red · Top)</span>
+              <span id="nc-f-badge" class="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-mono-tech font-bold text-red-800">0</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Flammability Rating">
+              {[0, 1, 2, 3, 4].map((v) => (
+                <button
+                  type="button"
+                  data-nfpa-field="f"
+                  data-val={String(v)}
+                  aria-pressed={v === 0 ? 'true' : 'false'}
+                  class={`nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition ${v === 0 ? 'bg-red-600 text-white border-red-700 shadow-xs' : 'bg-white text-slate-800 border-slate-300 hover:border-red-500 hover:bg-red-50'}`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+            <p id="nc-f-desc" class="text-[11px] text-slate-600 leading-snug">0 — Will not burn</p>
+          </div>
+
+          <!-- Instability (Yellow) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-700">Instability (Yellow · Right)</span>
+              <span id="nc-i-badge" class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-mono-tech font-bold text-amber-900">1</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Instability Rating">
+              {[0, 1, 2, 3, 4].map((v) => (
+                <button
+                  type="button"
+                  data-nfpa-field="i"
+                  data-val={String(v)}
+                  aria-pressed={v === 1 ? 'true' : 'false'}
+                  class={`nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition ${v === 1 ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-xs' : 'bg-white text-slate-800 border-slate-300 hover:border-amber-500 hover:bg-amber-50'}`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+            <p id="nc-i-desc" class="text-[11px] text-slate-600 leading-snug">1 — Unstable if heated</p>
+          </div>
+
+          <!-- Special Hazard (White) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">Special Hazard (White · Bottom)</span>
+              <span id="nc-s-badge" class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-mono-tech font-bold text-slate-900">OX</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Special Hazard Code">
+              {[
+                { val: '', label: 'None' },
+                { val: 'OX', label: 'OX' },
+                { val: 'W', label: 'W̶' },
+                { val: 'SA', label: 'SA' },
+                { val: 'COR', label: 'COR' },
+                { val: 'ALK', label: 'ALK' },
+              ].map((opt) => (
+                <button
+                  type="button"
+                  data-nfpa-field="s"
+                  data-val={opt.val}
+                  aria-pressed={opt.val === 'OX' ? 'true' : 'false'}
+                  class={`nfpa-special-btn cursor-pointer rounded-xl border py-1.5 px-2 text-xs font-mono-tech font-bold transition ${opt.val === 'OX' ? 'bg-slate-950 text-amber-400 border-slate-950 shadow-xs' : 'bg-white text-slate-800 border-slate-300 hover:border-slate-500 hover:bg-slate-100'}`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <p id="nc-s-desc" class="text-[11px] text-slate-600 leading-snug">OX — Oxidizer</p>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+          <button id="btn-dl-nfpa" type="button" class="cursor-pointer rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-900 transition">
+            ↓ Download 1200×1200 PNG (Free)
+          </button>
+          <button id="btn-dl-nfpa-svg" type="button" class="cursor-pointer rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-900 transition">
+            ↓ Download Vector SVG (Free)
+          </button>
+          <span class="text-[11px] text-slate-500">No signup · Browser-local export</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Diamond Preview + High-Contrast Maker & Pro Sheet CTAs -->
+      <div data-mf-track="pricing-slot" class="md:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col items-center space-y-4">
+        <div id="nfpa-live-svg" class="w-52 h-52 sm:w-56 sm:h-56"></div>
+        <p id="nfpa-caption" class="text-xs font-mono-tech font-bold text-slate-800 text-center">Health 3 · Fire 0 · Instability 1 · Special OX</p>
+
+        <!-- Primary Conversion CTA right below generated diamond -->
+        <a
+          id="btn-open-maker-cta"
+          href="/maker/?chem=bleach&h=3&f=0&i=1&s=OX"
+          class="w-full rounded-xl bg-slate-950 hover:bg-slate-800 px-4 py-3 text-center text-xs sm:text-sm font-bold text-amber-400 shadow-sm transition block"
+        >
+          Open in Printable OSHA/GHS Spray Bottle Label Maker →
+        </a>
+
+        <!-- Paid Kit CTA for High-Res Avery Printable Sheets -->
+        <div class="w-full rounded-xl border border-amber-300/80 bg-amber-50/70 p-3.5 space-y-2 text-left">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900">300 DPI Avery &amp; Thermal Sheets</span>
+            <span class="rounded-full bg-slate-950 px-2 py-0.5 text-[10px] font-mono-tech font-bold text-amber-400">{SITE.priceDisplay} once</span>
+          </div>
+          <p class="text-[11px] leading-relaxed text-slate-700">
+            Print up to 10 OSHA GHS + NFPA 704 spray bottle labels per Avery 5163 / 5164 sheet — crisp 300 DPI vector PDF with EN+ES bilingual support.
+          </p>
+          <a
+            id="btn-pro-kit-cta"
+            href="/maker/?chem=bleach&h=3&f=0&i=1&s=OX&upgrade=1"
+            class="inline-flex items-center justify-center w-full rounded-lg border border-slate-900 bg-white hover:bg-slate-900 hover:text-amber-400 px-3 py-2 text-xs font-bold text-slate-950 transition"
+          >
+            Print on 300 DPI Avery Label Sheets ({SITE.priceDisplay}) →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
+      <h2 class="text-xl font-bold text-slate-950 font-display">NFPA 704 vs. OSHA GHS Numbering Warning</h2>
+      <p>
+        One of the most dangerous mistakes during workplace chemical labeling is confusing <strong>NFPA 704 ratings</strong> with <strong>OSHA GHS Hazard Categories</strong>. In NFPA 704 (used by firefighters responding to emergencies), <strong>4 is the highest hazard</strong> and 0 is minimal. In OSHA GHS (29 CFR 1910.1200), <strong>Category 1 is the highest hazard</strong>. Always pull NFPA numbers from Section 15 or Section 16 of your supplier’s SDS rather than copying GHS Category numbers into the diamond.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 font-mono-tech text-slate-500">
+              <th class="py-2 pr-3">NFPA Score</th>
+              <th class="py-2 pr-3">Health (Blue)</th>
+              <th class="py-2 pr-3">Flammability (Red)</th>
+              <th class="py-2">Instability (Yellow)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr><td class="py-2 pr-3 font-bold">0</td><td class="py-2 pr-3">Normal material</td><td class="py-2 pr-3">Will not burn</td><td class="py-2">Normally stable</td></tr>
+            <tr><td class="py-2 pr-3 font-bold">1</td><td class="py-2 pr-3">Slight irritation</td><td class="py-2 pr-3">Flash point &gt;200°F (93°C)</td><td class="py-2">Unstable if heated</td></tr>
+            <tr><td class="py-2 pr-3 font-bold">2</td><td class="py-2 pr-3">Moderate / temporary injury</td><td class="py-2 pr-3">Flash point 100–200°F</td><td class="py-2">Violent chemical change</td></tr>
+            <tr><td class="py-2 pr-3 font-bold">3</td><td class="py-2 pr-3">Serious / permanent injury</td><td class="py-2 pr-3">Flash point &lt;100°F (37.8°C)</td><td class="py-2">Shock &amp; heat may detonate</td></tr>
+            <tr><td class="py-2 pr-3 font-bold">4</td><td class="py-2 pr-3">Deadly / short exposure fatal</td><td class="py-2 pr-3">Flash point &lt;73°F (22.8°C)</td><td class="py-2">May detonate at room temp</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="space-y-1 text-xs text-slate-600">
+        <li>• Special White Quadrant codes: <code>OX</code> (Oxidizer), <code>W</code> with bar (Water Reactive), <code>SA</code> (Simple Asphyxiant).</li>
+        <li>• Combine your NFPA 704 diamond with full OSHA 29 CFR 1910.1200 GHS pictograms on 300 DPI Avery 5163 / 5164 sheets in <a href="/maker/" class="underline font-bold text-amber-700">SprayLabel Studio</a>.</li>
+        <li>• High-priority NFPA 704 chemicals: <a href="/chemicals/bleach/" class="underline font-semibold text-slate-900">Bleach (3-0-1 OX)</a>, <a href="/chemicals/muriatic-acid/" class="underline font-semibold text-slate-900">Muriatic Acid (3-0-1 COR)</a>, <a href="/chemicals/acetone/" class="underline font-semibold text-slate-900">Acetone (1-3-0)</a>, <a href="/chemicals/brake-cleaner/" class="underline font-semibold text-slate-900">Brake Cleaner (2-3-0)</a>, <a href="/chemicals/pool-chlorine/" class="underline font-semibold text-slate-900">Pool Chlorine (3-0-1 OX)</a>, <a href="/chemicals/peracetic-acid/" class="underline font-semibold text-slate-900">Peracetic Acid (3-2-3 OX)</a>.</li>
+      </ul>
+    </section>
+
+    <!-- Free Embeddable Widget Box for Safety Blogs & School EHS Pages -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-950 font-display">&lt;/&gt; Embed This Free NFPA 704 Generator on Your Safety Site</h2>
+          <p class="text-xs text-slate-600">Free for EHS blogs, school lab handbooks, and training portals—copy the responsive iframe below:</p>
+        </div>
+        <button id="btn-copy-embed" type="button" class="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800">
+          Copy Embed Code
+        </button>
+      </div>
+      <pre id="nfpa-embed-code" class="overflow-x-auto rounded-xl bg-slate-950 p-3.5 text-xs font-mono-tech text-amber-300"><code>&lt;iframe src="https://spraylabel.com/nfpa-704-calculator/?embed=1" width="100%" height="580" style="border:1px solid #e2e8f0;border-radius:12px;" loading="lazy" title="NFPA 704 Fire Diamond Generator by SprayLabel"&gt;&lt;/iframe&gt;&lt;p style="font-size:12px;margin-top:6px;"&gt;Powered by &lt;a href="https://spraylabel.com/nfpa-704-calculator/"&gt;SprayLabel NFPA 704 &amp; OSHA GHS Studio&lt;/a&gt;&lt;/p&gt;</code></pre>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-lg font-bold text-slate-950 font-display">NFPA 704 Diamond Frequently Asked Questions</h2>
+      <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        {faqSchema.mainEntity.map((item) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+            <h3 class="font-bold text-slate-950">{item.name}</h3>
+            <p>{item.acceptedAnswer.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var eb = document.getElementById('btn-copy-embed');
+      var ep = document.getElementById('nfpa-embed-code');
+      if (eb && ep) {
+        eb.addEventListener('click', function () {
+          navigator.clipboard.writeText(ep.innerText || '').then(function () {
+            eb.textContent = '✓ Copied';
+            setTimeout(function () { eb.textContent = 'Copy Embed Code'; }, 1800);
+          }).catch(function () {});
+        });
+      }
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var DESCS = {
+        h: ['0 — Normal material', '1 — Slight / irritation', '2 — Hazardous / temporary injury', '3 — Extreme danger / serious injury', '4 — Deadly / short exposure fatal'],
+        f: ['0 — Will not burn', '1 — Above 200°F flash point', '2 — 100°F to 200°F flash point', '3 — Below 100°F (flammable)', '4 — Below 73°F (extremely flammable)'],
+        i: ['0 — Normally stable', '1 — Unstable if heated', '2 — Violent chemical change', '3 — Shock & heat may detonate', '4 — May detonate at room temp'],
+        s: { '': 'None — No special water/oxidizer hazard', OX: 'OX — Oxidizer', W: 'W̶ — Reacts violently with Water', SA: 'SA — Simple Asphyxiant', COR: 'COR — Corrosive (common facility code)', ALK: 'ALK — Alkali (common facility code)' }
+      };
+      var ACTIVE_CLS = {
+        h: 'nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition bg-blue-600 text-white border-blue-700 shadow-xs',
+        f: 'nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition bg-red-600 text-white border-red-700 shadow-xs',
+        i: 'nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition bg-amber-400 text-slate-950 border-amber-500 shadow-xs',
+        s: 'nfpa-special-btn cursor-pointer rounded-xl border py-1.5 px-2 text-xs font-mono-tech font-bold transition bg-slate-950 text-amber-400 border-slate-950 shadow-xs'
+      };
+      var INACTIVE_CLS = {
+        h: 'nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition bg-white text-slate-800 border-slate-300 hover:border-blue-500 hover:bg-blue-50',
+        f: 'nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition bg-white text-slate-800 border-slate-300 hover:border-red-500 hover:bg-red-50',
+        i: 'nfpa-rate-btn cursor-pointer rounded-xl border py-2 text-sm font-mono-tech font-bold transition bg-white text-slate-800 border-slate-300 hover:border-amber-500 hover:bg-amber-50',
+        s: 'nfpa-special-btn cursor-pointer rounded-xl border py-1.5 px-2 text-xs font-mono-tech font-bold transition bg-white text-slate-800 border-slate-300 hover:border-slate-500 hover:bg-slate-100'
+      };
+
+      var state = { h: '3', f: '0', i: '1', s: 'OX', slug: 'bleach' };
+      var interacted = false;
+
+      function pingInteract(meta) {
+        if (interacted) return;
+        interacted = true;
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({ type: 'tool_interact', path: location.pathname, meta: meta || 'nfpa_rating_click' })
+        }).catch(function () {});
+      }
+
+      function buildSvg(h, f, i, s) {
+        var sp = s === 'W'
+          ? '<text x="50" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="18" fill="#0F172A">W</text><line x1="38" y1="73" x2="62" y2="73" stroke="#0F172A" stroke-width="2.5"/>'
+          : '<text x="50" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="' + (s.length > 2 ? 13 : 16) + '" fill="#0F172A">' + s + '</text>';
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="600" height="600"><rect width="100" height="100" fill="#FFFFFF"/><polygon points="50,4 73,27 50,50 27,27" fill="#DC2626" stroke="#0F172A" stroke-width="2.2"/><polygon points="27,27 50,50 27,73 4,50" fill="#2563EB" stroke="#0F172A" stroke-width="2.2"/><polygon points="73,27 96,50 73,73 50,50" fill="#FACC15" stroke="#0F172A" stroke-width="2.2"/><polygon points="50,50 73,73 50,96 27,73" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/><text x="50" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="#FFFFFF">' + f + '</text><text x="27" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="#FFFFFF">' + h + '</text><text x="73" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="#0F172A">' + i + '</text>' + sp + '</svg>';
+      }
+
+      function update() {
+        var h = state.h, f = state.f, i = state.i, s = state.s;
+        document.getElementById('nc-h').value = h;
+        document.getElementById('nc-f').value = f;
+        document.getElementById('nc-i').value = i;
+        document.getElementById('nc-s').value = s;
+
+        var box = document.getElementById('nfpa-live-svg');
+        box.innerHTML = buildSvg(h, f, i, s);
+        var svgEl = box.querySelector('svg');
+        if (svgEl) { svgEl.style.width = '100%'; svgEl.style.height = '100%'; }
+        document.getElementById('nfpa-caption').textContent = 'Health ' + h + ' · Fire ' + f + ' · Instability ' + i + (s ? ' · Special ' + s : '');
+
+        document.getElementById('nc-h-badge').textContent = h;
+        document.getElementById('nc-f-badge').textContent = f;
+        document.getElementById('nc-i-badge').textContent = i;
+        document.getElementById('nc-s-badge').textContent = s || 'None';
+        document.getElementById('nc-h-desc').textContent = DESCS.h[Number(h)] || '';
+        document.getElementById('nc-f-desc').textContent = DESCS.f[Number(f)] || '';
+        document.getElementById('nc-i-desc').textContent = DESCS.i[Number(i)] || '';
+        document.getElementById('nc-s-desc').textContent = DESCS.s[s] || DESCS.s[''];
+
+        document.querySelectorAll('button[data-nfpa-field]').forEach(function (btn) {
+          var field = btn.getAttribute('data-nfpa-field');
+          var val = btn.getAttribute('data-val') || '';
+          var isAct = state[field] === val;
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          btn.className = isAct ? ACTIVE_CLS[field] : INACTIVE_CLS[field];
+        });
+
+        document.querySelectorAll('.nfpa-chip').forEach(function (chip) {
+          var active = state.slug && chip.getAttribute('data-slug') === state.slug;
+          chip.className = active
+            ? 'nfpa-chip cursor-pointer rounded-lg border border-amber-500 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-900 transition'
+            : 'nfpa-chip cursor-pointer rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition';
+        });
+
+        var q = '?h=' + encodeURIComponent(h) + '&f=' + encodeURIComponent(f) + '&i=' + encodeURIComponent(i) + '&s=' + encodeURIComponent(s) + (state.slug ? ('&chem=' + encodeURIComponent(state.slug)) : '');
+        var makerCta = document.getElementById('btn-open-maker-cta');
+        var proCta = document.getElementById('btn-pro-kit-cta');
+        if (makerCta) makerCta.setAttribute('href', '/maker/' + q);
+        if (proCta) proCta.setAttribute('href', '/maker/' + q + '&upgrade=1');
+      }
+
+      document.querySelectorAll('button[data-nfpa-field]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var field = btn.getAttribute('data-nfpa-field');
+          var val = btn.getAttribute('data-val') || '';
+          state[field] = val;
+          state.slug = '';
+          pingInteract('nfpa_' + field + '_' + (val || 'none'));
+          update();
+        });
+      });
+
+      function applyPresetButton(btn) {
+        var p = (btn.getAttribute('data-nfpa') || '').split('|');
+        state.h = p[0] || '0';
+        state.f = p[1] || '0';
+        state.i = p[2] || '0';
+        state.s = p[3] || '';
+        state.slug = btn.getAttribute('data-slug') || '';
+        pingInteract('nfpa_preset_' + (state.slug || 'custom'));
+        update();
+      }
+
+      document.querySelectorAll('#nfpa-quick-chips button[data-nfpa]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyPresetButton(btn); });
+      });
+
+      var drawer = document.getElementById('nfpa-chem-drawer');
+      var toggleBtn = document.getElementById('btn-toggle-chem-list');
+      var searchInput = document.getElementById('nfpa-chem-search');
+      var chemItems = Array.prototype.slice.call(document.querySelectorAll('.nfpa-chem-item'));
+
+      function setDrawerOpen(open) {
+        if (!drawer || !toggleBtn) return;
+        drawer.classList.toggle('hidden', !open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggleBtn.textContent = open ? 'Hide chemical list ▴' : ('Browse all ' + chemItems.length + ' chemicals ▾');
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          setDrawerOpen(drawer.classList.contains('hidden'));
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('focus', function () { setDrawerOpen(true); });
+        searchInput.addEventListener('input', function () {
+          var q = (searchInput.value || '').trim().toLowerCase();
+          setDrawerOpen(true);
+          chemItems.forEach(function (item) {
+            var hay = item.getAttribute('data-search') || '';
+            item.classList.toggle('hidden', Boolean(q) && hay.indexOf(q) === -1);
+          });
+        });
+      }
+
+      chemItems.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyPresetButton(btn);
+          if (searchInput) searchInput.value = '';
+          chemItems.forEach(function (item) { item.classList.remove('hidden'); });
+          setDrawerOpen(false);
+        });
+      });
+
+      document.getElementById('btn-dl-nfpa').addEventListener('click', function () {
+        fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: 'tool_complete', path: location.pathname, meta: 'nfpa_png_download' }) }).catch(function () {});
+        var svg = buildSvg(state.h, state.f, state.i, state.s);
+        var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas'); c.width = 1200; c.height = 1200;
+          var ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 1200, 1200);
+          ctx.drawImage(img, 0, 0, 1200, 1200);
+          URL.revokeObjectURL(url);
+          var a = document.createElement('a'); a.download = 'nfpa-704-diamond.png'; a.href = c.toDataURL('image/png'); a.click();
+        };
+        img.src = url;
+      });
+
+      var svgBtn = document.getElementById('btn-dl-nfpa-svg');
+      if (svgBtn) {
+        svgBtn.addEventListener('click', function () {
+          fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: 'tool_complete', path: location.pathname, meta: 'nfpa_svg_download' }) }).catch(function () {});
+          var svg = buildSvg(state.h, state.f, state.i, state.s);
+          var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.download = 'nfpa-704-diamond-' + state.h + '-' + state.f + '-' + state.i + (state.s ? '-' + state.s.toLowerCase() : '') + '.svg';
+          a.href = url;
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+      }
+
+      update();
+    })();
+  </script>
+</BaseLayout>

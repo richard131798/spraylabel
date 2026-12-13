@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CHEMICALS } from '../../data/chemicals';
+import { renderGhsDiamondSvg } from '../../data/ghs-pictograms';
+
+const categories = [...new Set(CHEMICALS.map((c) => c.category))];
+const topTableChems = CHEMICALS.slice(0, 12);
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Are all 36 pre-loaded chemical labels free to preview and customize?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Every chemical preset in the SprayLabel SDS database is free to search, preview, customize with EN+ES bilingual warnings or NFPA 704 diamonds, and export as a watermarked draft PNG. Clean 300 DPI multi-up PDF sheets unlock for a one-time $19.90 fee.',
+      },
+    },
+  ],
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://spraylabel.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Chemicals', item: 'https://spraylabel.com/chemicals/' },
+  ],
+};
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '36 OSHA GHS Workplace Chemical Label Templates',
+  url: 'https://spraylabel.com/chemicals/',
+  description: 'Structured OSHA 29 CFR 1910.1200 secondary container label templates with CAS numbers, GHS red-diamond pictograms, and NFPA 704 ratings.',
+};
+---
+
+<BaseLayout
+  title="36 OSHA GHS Workplace Chemical Label Templates (Printable PDF)"
+  description="Browse 36 pre-loaded OSHA 29 CFR 1910.1200 secondary container label templates for bleach, IPA 70%, acetone, quat sanitizer, brake cleaner, WD-40, and more."
+  jsonLd={[faqSchema, breadcrumbSchema, collectionSchema]}
+>
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      <div class="space-y-2 max-w-2xl">
+        <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">Pre-Loaded SDS Library · OSHA 29 CFR 1910.1200</p>
+        <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">
+          OSHA GHS Workplace Chemical Labels ({CHEMICALS.length} Presets)
+        </h1>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Every preset includes standard CAS number, OSHA Signal Word, red-diamond GHS pictograms, H/P statements, and NFPA 704 ratings calibrated for <strong>300 DPI Avery 5163 / 5164 / 22806 &amp; thermal PDFs</strong>. Federal OSHA penalties for unlabeled containers exceed <strong>$16,131 per violation</strong>—always cross-check Section 2 of your supplier’s SDS before printing.
+        </p>
+      </div>
+      <a href="/maker/" class="rounded-xl bg-slate-950 px-5 py-3 text-xs font-bold text-amber-400 hover:bg-slate-800">
+        Open Interactive Label Maker →
+      </a>
+    </div>
+
+    <!-- Quick Reference Matrix Table -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Top 12 Workplace Chemicals Quick-Lookup Table</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 font-mono-tech text-slate-500">
+              <th class="py-2 pr-3">Chemical</th>
+              <th class="py-2 pr-3">CAS #</th>
+              <th class="py-2 pr-3">Signal</th>
+              <th class="py-2 pr-3">GHS Codes</th>
+              <th class="py-2 pr-3">NFPA 704</th>
+              <th class="py-2">Print Tool</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {topTableChems.map((c) => (
+              <tr>
+                <td class="py-2 pr-3 font-bold text-slate-950"><a href={`/chemicals/${c.slug}/`} class="hover:text-amber-700">{c.shortName}</a></td>
+                <td class="py-2 pr-3 font-mono-tech text-slate-600">{c.cas}</td>
+                <td class="py-2 pr-3 font-bold text-red-700">{c.signalWord}</td>
+                <td class="py-2 pr-3 font-mono-tech">{c.pictograms.join(', ')}</td>
+                <td class="py-2 pr-3 font-mono-tech">{c.nfpa.h}-{c.nfpa.f}-{c.nfpa.i}{c.nfpa.s ? ` ${c.nfpa.s}` : ''}</td>
+                <td class="py-2"><a href={`/maker/?chem=${c.slug}`} class="font-bold text-amber-700 hover:underline">Print →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-600 pt-1">
+        <li>• 300 DPI multi-up Avery 5163 (10-up) &amp; 5164 (6-up) — 100% scale calibrated</li>
+        <li>• One-time $19.90 Pro Pack vs $149–$299/mo EHS SaaS</li>
+        <li>• Never mix incompatible chemicals: see our <a href="/ghs-chemical-mixing-chart/" class="underline font-bold text-amber-700">OSHA Never-Mix Chemical Chart</a></li>
+      </ul>
+      <pre class="overflow-x-auto rounded-xl bg-slate-950 p-3.5 text-xs font-mono-tech text-amber-300"><code>Quick Batch-Paste Example (copy into /maker/ -&gt; Batch-Paste List):
+Bleach, Quat Sanitizer, Isopropyl Alcohol 70%, Oven Cleaner, Glass Cleaner, Acetone</code></pre>
+    </section>
+
+    {categories.map((cat) => (
+      <div class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-950 font-display flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+          {cat}
+        </h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {CHEMICALS.filter((c) => c.category === cat).map((c) => (
+            <a href={`/chemicals/${c.slug}/`} class="safety-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class={`rounded px-2 py-0.5 text-[10px] font-extrabold ${c.signalWord === 'DANGER' ? 'bg-red-600 text-white' : 'bg-amber-500 text-slate-950'}`}>
+                    {c.signalWord}
+                  </span>
+                  <span class="text-[11px] font-mono-tech text-slate-500">NFPA {c.nfpa.h}-{c.nfpa.f}-{c.nfpa.i}{c.nfpa.s ? ` (${c.nfpa.s})` : ''}</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-950 font-display">{c.name}</h3>
+                <p class="text-xs text-slate-600 line-clamp-2">{c.hStatements[0]}</p>
+              </div>
+              <div class="flex items-center justify-between border-t border-slate-100 pt-2">
+                <div class="flex items-center gap-1">
+                  {c.pictograms.slice(0, 4).map((p) => (
+                    <span set:html={renderGhsDiamondSvg(p, 24)} />
+                  ))}
+                </div>
+                <span class="text-xs font-bold text-amber-700">Open Label →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+</BaseLayout>

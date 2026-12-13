@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { INDUSTRY_PACKS } from '../../data/chemicals';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How do SprayLabel 1-click Industry Packs work?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Each industry pack pre-loads all 6 to 11 high-frequency workplace chemicals for that sector directly into SprayLabel Studio’s multi-bottle sheet queue so you can print a complete Avery 5163 or 5164 sheet in one pass.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="8 Industry OSHA Chemical Label Packs — Restaurant, Shop, Salon, Lab"
+  description="Pre-mapped OSHA 29 CFR 1910.1200 secondary container label packs for restaurants, janitorial crews, auto shops, salons, clinics, labs, warehouses, and pool rooms."
+  jsonLd={faqSchema}
+>
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="space-y-3 max-w-3xl border-b border-slate-200 pb-6">
+      <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">Industry Compliance Packs · 29 CFR 1910.1200</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">
+        OSHA Secondary Container Label Kits by Industry
+      </h1>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Every workplace faces distinct inspection priorities—from FDA Food Code 200–400 ppm Quat bottles in kitchens to pressurized Sure-Shot brake cleaner sprayers in auto bays and Formalin 10% jars in clinics. Load an entire facility’s chemicals onto one <strong>300 DPI Avery 5163 (10-up)</strong> or <strong>5164 (6-up)</strong> waterproof sheet ($19.90 one-time Pro unlock; federal serious HazCom fines exceed $16,131 per violation).
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-700 font-medium">
+        <li>• 1-click multi-bottle sheet pre-fill (6–11 chemicals per facility)</li>
+        <li>• Optional EN + ES bilingual warnings for diverse crews</li>
+        <li>• Compatible with BS5609 waterproof polyester stock (Avery 60506 / 60505)</li>
+      </ul>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">8-Industry Audit Comparison Matrix</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 font-mono-tech text-slate-500">
+              <th class="py-2 pr-3">Industry</th>
+              <th class="py-2 pr-3">Inspection Standard</th>
+              <th class="py-2 pr-3">Chemicals</th>
+              <th class="py-2 pr-3">Recommended Stock</th>
+              <th class="py-2">1-Click Load</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {INDUSTRY_PACKS.map((ind) => (
+              <tr>
+                <td class="py-2 pr-3 font-bold"><a href={`/industries/${ind.slug}/`} class="text-slate-950 hover:text-amber-700 underline">{ind.shortName}</a></td>
+                <td class="py-2 pr-3 text-slate-600">{ind.badge}</td>
+                <td class="py-2 pr-3 font-mono-tech">{ind.chemicalSlugs.length} bottles</td>
+                <td class="py-2 pr-3 font-mono-tech">{ind.recommendedFormats.join(', ')}</td>
+                <td class="py-2"><a href={`/maker/?pack=${ind.slug}`} class="font-bold text-amber-700 hover:underline">Load Pack →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      {INDUSTRY_PACKS.map((ind) => (
+        <div class="safety-card rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-md bg-amber-100 px-2.5 py-0.5 text-[11px] font-mono-tech font-bold text-amber-950">{ind.badge}</span>
+            <span class="text-xs font-bold text-slate-500">{ind.chemicalSlugs.length} chemicals</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-950 font-display">
+            <a href={`/industries/${ind.slug}/`} class="hover:text-amber-700">{ind.name}</a>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">{ind.summary}</p>
+          <p class="text-xs text-red-700 font-semibold">{ind.fineContext}</p>
+          <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
+            <a href={`/maker/?pack=${ind.slug}`} class="text-amber-700 hover:underline">Load All {ind.chemicalSlugs.length} Bottles in Maker →</a>
+            <a href={`/industries/${ind.slug}/`} class="text-slate-600 hover:text-slate-950 underline">View Checklist</a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+      <h2 class="text-base font-bold text-slate-950 font-display">Quick 5-Minute Facility Walk-Through Protocol</h2>
+      <pre class="overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs font-mono-tech text-slate-100 leading-relaxed"><code>1. Collect every trigger spray bottle, pitcher, and pump sprayer across all shifts.
+2. Flag any bottle with faded Sharpie, peeling paper, or missing Signal Word / GHS pictograms.
+3. Click "Load Pack" above for your industry -> enable EN+ES Bilingual if needed -> export 300 DPI PDF.
+4. Print at 100% Actual Size on Avery UltraDuty 60506 (2x4") waterproof polyester stock.</code></pre>
+    </section>
+  </section>
+</BaseLayout>

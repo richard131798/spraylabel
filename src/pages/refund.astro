@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+<BaseLayout
+  title={`Refund & Cancellation Policy | ${SITE.name}`}
+  description={`Clear 14-day refund and cancellation policy for one-time ${SITE.priceDisplay} purchases on ${SITE.name}.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-6 text-sm leading-relaxed text-stone-700">
+    <header class="border-b border-stone-200 pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-teal-700">Customer Protection</p>
+      <h1 class="text-3xl font-bold text-stone-950">14-Day Refund &amp; Cancellation Policy</h1>
+      <p class="text-xs text-stone-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-2.5">
+      <h2 class="text-lg font-bold text-stone-950">1. 14-Day Satisfaction Guarantee</h2>
+      <p>
+        If a one-time {SITE.priceDisplay} purchase or export on {SITE.name} does not meet your expectations, you may request a full refund within <strong>14 calendar days</strong> of your purchase date.
+      </p>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="text-lg font-bold text-stone-950">2. How to Request a Refund</h2>
+      <ol class="list-decimal pl-5 space-y-1.5">
+        <li>Email <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em>.</li>
+        <li>Include your <strong>Order ID</strong> or the <strong>email address</strong> used at checkout.</li>
+        <li>Approved refunds are issued back to your original payment method within <strong>3–5 business days</strong>.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="text-lg font-bold text-stone-950">3. Cancellation &amp; No Recurring Billing</h2>
+      <p>
+        Purchases on {SITE.name} are one-time payments with no recurring subscriptions or automatic renewals. Upon refund completion, the associated unlock code is deactivated; see our{' '}
+        <a href="/terms/" class="font-semibold text-teal-700 underline">Terms of Service</a> for full terms.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

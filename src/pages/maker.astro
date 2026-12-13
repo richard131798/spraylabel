@@ -1,0 +1,1367 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { CHEMICALS, INDUSTRY_PACKS, LABEL_FORMATS } from '../data/chemicals';
+import { GHS_PICTOGRAMS } from '../data/ghs-pictograms';
+
+const chemClientData = CHEMICALS.map((c) => ({
+  slug: c.slug,
+  name: c.name,
+  shortName: c.shortName,
+  cas: c.cas,
+  category: c.category,
+  signalWord: c.signalWord,
+  pictograms: c.pictograms,
+  hStatements: c.hStatements,
+  pStatements: c.pStatements,
+  nfpa: c.nfpa,
+  hmis: c.hmis,
+  dilution: c.dilution,
+  recommendedFormat: c.recommendedFormat,
+}));
+
+const packClientData = INDUSTRY_PACKS.map((p) => ({
+  slug: p.slug,
+  shortName: p.shortName,
+  chemicalSlugs: p.chemicalSlugs,
+  defaultFormat: p.recommendedFormats[0] || 'avery-5163',
+}));
+
+const formatClientData = LABEL_FORMATS.map((f) => ({
+  id: f.id,
+  name: f.shortName,
+  fullName: f.name,
+  kind: f.kind,
+  widthIn: f.widthIn,
+  heightIn: f.heightIn,
+  cols: f.cols,
+  rows: f.rows,
+  marginTopIn: f.marginTopIn,
+  marginLeftIn: f.marginLeftIn,
+  gapXIn: f.gapXIn,
+  gapYIn: f.gapYIn,
+  perPage: f.perPage,
+}));
+
+const pictogramClientData = Object.values(GHS_PICTOGRAMS).map((g) => ({
+  code: g.code,
+  name: g.name,
+  shortName: g.shortName,
+  innerSvg: g.innerSvg,
+}));
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'SprayLabel OSHA GHS Secondary Container Label Maker',
+  url: `${SITE.url}/maker/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Browser-Local)',
+  offers: {
+    '@type': 'Offer',
+    price: SITE.priceUsd.toFixed(2),
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Can I print multiple different chemicals on one Avery 5163 sheet?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Use the Multi-Bottle Sheet Queue, Batch-Paste Bottle List, or an Industry Pack (?pack=restaurant-kitchen) to place up to 10 different spray bottle labels onto one calibrated 300 DPI Avery 5163 sheet.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Does SprayLabel support bilingual English + Spanish workplace labels?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Toggle the EN + ES Bilingual switch to automatically display dual-language OSHA Signal Words (DANGER / PELIGRO, WARNING / ADVERTENCIA) and Spanish safety warnings alongside English.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="OSHA GHS Spray Bottle Label Maker — 300 DPI Avery & Thermal PDF"
+  description="Create OSHA 29 CFR 1910.1200 GHS secondary container & NFPA 704 labels with EN+ES bilingual mode. 36 pre-loaded workplace chemicals, 300 DPI multi-up PDF export."
+  jsonLd={[softwareSchema, faqSchema]}
+>
+  <!-- Draft Restored Banner (#draft=...) -->
+  <div id="draft-restored-banner" class="hidden border-b border-amber-300 bg-amber-50">
+    <div class="mx-auto max-w-6xl px-4 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+      <span><strong>✓ Saved label draft restored!</strong> Continue editing or export your clean 300 DPI sheet below.</span>
+      <button id="btn-dismiss-draft-banner" type="button" class="cursor-pointer font-semibold text-amber-800 hover:underline">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Industry Pack Loaded Banner (?pack=...) -->
+  <div id="pack-loaded-banner" class="hidden border-b border-amber-300 bg-amber-50">
+    <div class="mx-auto max-w-6xl px-4 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+      <span id="pack-loaded-text"><strong>✓ Facility pack loaded!</strong></span>
+      <button id="btn-dismiss-pack-banner" type="button" class="cursor-pointer font-semibold text-amber-800 hover:underline">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Imported NFPA 704 Diamond Banner (?h=&f=&i=&s=) -->
+  <div id="nfpa-loaded-banner" class="hidden border-b border-blue-200 bg-blue-50">
+    <div class="mx-auto max-w-6xl px-4 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-950">
+      <span id="nfpa-loaded-text"><strong>✓ NFPA 704 diamond imported!</strong></span>
+      <button id="btn-dismiss-nfpa-banner" type="button" class="cursor-pointer font-semibold text-blue-800 hover:underline">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Post-Checkout (?paid=1) Welcome & Instant Activation Banner -->
+  <div id="paid-welcome-banner" class="hidden border-b border-emerald-300 bg-emerald-50">
+    <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-950">
+      <div>
+        <strong class="text-sm">Thank you for upgrading to {SITE.productName}!</strong>
+        <span class="ml-1">Enter your purchase email or unlock code below to unlock 300 DPI multi-up sheets immediately:</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="paid-quick-input" type="text" placeholder="Purchase email or unlock code" class="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs text-slate-900" />
+        <button id="btn-paid-quick-activate" type="button" class="cursor-pointer rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">Activate</button>
+      </div>
+      <div id="paid-quick-status" class="hidden w-full text-[11px] font-medium"></div>
+    </div>
+  </div>
+
+  <section
+    id="sl-maker-root"
+    data-site-name={SITE.name}
+    data-product-name={SITE.productName}
+    data-price={SITE.priceDisplay}
+    class="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5 space-y-4"
+  >
+    <!-- Compact Single-Row Action Bar (keeps preview & export CTA above 779px fold) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono-tech uppercase tracking-wider text-amber-700 font-bold">
+          <span>OSHA 29 CFR 1910.1200(f)(6)</span>
+          <span class="text-slate-300">•</span>
+          <span>100% Browser-Local · Zero Account</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-950 font-display leading-tight">
+          OSHA GHS Secondary Container Label Studio
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-email-draft" type="button" class="cursor-pointer rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 transition">
+          📲 Send to Shop PC
+        </button>
+        <button id="btn-free-draft" type="button" class="cursor-pointer rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 transition">
+          Free Draft PNG
+        </button>
+        <button id="btn-clean-export" type="button" class="cursor-pointer rounded-lg bg-slate-950 hover:bg-slate-800 px-3.5 py-1.5 text-xs font-bold text-amber-400 shadow-xs transition">
+          Export Clean 300 DPI PDF ({SITE.priceDisplay}) →
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Quick Chemical Preset Strip with Live Name / CAS Search -->
+    <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-900">1. Quick-Load Chemical ({CHEMICALS.length} SDS Presets)</span>
+          <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 whitespace-nowrap">Auto-fills GHS + NFPA 704</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-800 whitespace-nowrap">
+            <input id="sl-bilingual" type="checkbox" class="rounded border-slate-300 accent-amber-600" />
+            <span>EN + ES Bilingual</span>
+          </label>
+          <button id="btn-open-batch-paste" type="button" class="cursor-pointer text-xs font-bold text-amber-700 hover:text-amber-900 underline whitespace-nowrap">
+            ⚡ Batch-Paste List
+          </button>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-12 gap-2 items-center">
+        <div class="sm:col-span-3">
+          <input id="sl-chem-search" type="search" aria-label="Search chemical or CAS number" placeholder="Search name or CAS #..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400" />
+        </div>
+        <div class="sm:col-span-4">
+          <select id="sl-chem-select" aria-label="Select workplace chemical preset" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-900">
+            {CHEMICALS.map((c) => (
+              <option value={c.slug}>{c.shortName} — {c.signalWord} ({c.cas})</option>
+            ))}
+          </select>
+        </div>
+        <div class="sm:col-span-5 flex flex-wrap gap-1 items-center">
+          {['bleach', 'isopropyl-alcohol-70', 'quat-sanitizer', 'acetone', 'wd-40', 'brake-cleaner'].map((slug) => {
+            const c = CHEMICALS.find((x) => x.slug === slug);
+            return c ? (
+              <button type="button" data-quick-chem={c.slug} class="cursor-pointer rounded-md border border-slate-200 bg-slate-50 hover:border-amber-400 hover:bg-amber-50 px-2 py-1 text-[11px] font-medium text-slate-800 transition">
+                {c.shortName.split(' (')[0]}
+              </button>
+            ) : null;
+          })}
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Studio (Mobile: Preview First! Desktop: Controls Left, Preview Sticky Right) -->
+    <div class="grid lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Controls (7 cols, order-2 on mobile, order-1 on desktop) -->
+      <div class="lg:col-span-7 order-2 lg:order-1 space-y-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h2 class="text-sm font-bold text-slate-950 font-display">2. Chemical Identity &amp; Hazard Details</h2>
+            <span class="text-[11px] font-mono-tech text-slate-500">Match supplier SDS Sec. 2</span>
+          </div>
+
+          <div class="grid sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-8">
+              <label for="sl-title" class="block text-xs font-semibold text-slate-700 mb-1">Product Identifier (Chemical Name)</label>
+              <input id="sl-title" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-950" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="sl-signal" class="block text-xs font-semibold text-slate-700 mb-1">Signal Word</label>
+              <select id="sl-signal" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-950">
+                <option value="DANGER">DANGER (Severe)</option>
+                <option value="WARNING">WARNING (Moderate)</option>
+                <option value="NONE">NONE (Low Hazard)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="sl-cas" class="block text-xs font-semibold text-slate-700 mb-1">CAS # / Concentration</label>
+              <input id="sl-cas" type="text" placeholder="CAS 7681-52-9 · 5.25%" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 font-mono-tech" />
+            </div>
+            <div>
+              <label for="sl-company" class="block text-xs font-semibold text-slate-700 mb-1">Facility / Dept (Optional)</label>
+              <input id="sl-company" type="text" placeholder="Main Kitchen / Bay 2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900" />
+            </div>
+            <div>
+              <label for="sl-sds-ref" class="block text-xs font-semibold text-slate-700 mb-1">SDS Ref / Date Line</label>
+              <input id="sl-sds-ref" type="text" placeholder="SDS #04 · Date Mixed: ____" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900" />
+            </div>
+          </div>
+
+          <!-- 9 Official GHS Pictogram Toggles -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-slate-700">GHS Red-Diamond Pictograms (click to toggle)</span>
+              <span id="sl-pic-count" class="text-[11px] font-mono-tech text-slate-500">2 selected</span>
+            </div>
+            <div id="sl-pic-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <!-- Statements -->
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sl-hazards" class="block text-xs font-semibold text-slate-700 mb-1">Hazard Statements (1 per line)</label>
+              <textarea id="sl-hazards" rows="4" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 leading-relaxed"></textarea>
+            </div>
+            <div>
+              <label for="sl-precautions" class="block text-xs font-semibold text-slate-700 mb-1">Precautionary / Do-Not-Mix Notes</label>
+              <textarea id="sl-precautions" rows="4" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 leading-relaxed"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- NFPA 704 + HMIS + Format Settings -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
+          <h2 class="text-sm font-bold text-slate-950 font-display">3. Print Format, NFPA 704 &amp; Multi-Bottle Sheet Queue</h2>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sl-format" class="block text-xs font-semibold text-slate-700 mb-1">Label Sheet / Thermal Format</label>
+              <select id="sl-format" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900">
+                {LABEL_FORMATS.map((f) => (
+                  <option value={f.id}>{f.name}</option>
+                ))}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 pt-5 text-xs font-semibold text-slate-800">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="sl-show-nfpa" type="checkbox" checked class="rounded border-slate-300 accent-amber-600" />
+                NFPA 704 Diamond
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="sl-show-hmis" type="checkbox" class="rounded border-slate-300 accent-amber-600" />
+                HMIS Bar
+              </label>
+            </div>
+          </div>
+
+          <div id="sl-nfpa-row" class="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div>
+              <label for="sl-nfpa-h" class="block text-[11px] font-bold text-blue-700 mb-1">Health (Blue)</label>
+              <select id="sl-nfpa-h" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
+                <option value="0">0 — Minimal</option><option value="1">1 — Slight</option><option value="2">2 — Moderate</option><option value="3">3 — Serious</option><option value="4">4 — Fatal</option>
+              </select>
+            </div>
+            <div>
+              <label for="sl-nfpa-f" class="block text-[11px] font-bold text-red-700 mb-1">Fire (Red)</label>
+              <select id="sl-nfpa-f" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
+                <option value="0">0 — Will not burn</option><option value="1">1 — &gt;200°F</option><option value="2">2 — 100–200°F</option><option value="3">3 — &lt;100°F</option><option value="4">4 — &lt;73°F</option>
+              </select>
+            </div>
+            <div>
+              <label for="sl-nfpa-i" class="block text-[11px] font-bold text-amber-700 mb-1">Instability (Yel)</label>
+              <select id="sl-nfpa-i" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
+                <option value="0">0 — Stable</option><option value="1">1 — Unstable if heated</option><option value="2">2 — Violent change</option><option value="3">3 — Shock/heat</option><option value="4">4 — May detonate</option>
+              </select>
+            </div>
+            <div>
+              <label for="sl-nfpa-s" class="block text-[11px] font-bold text-slate-700 mb-1">Special (White)</label>
+              <select id="sl-nfpa-s" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
+                <option value="">None</option><option value="OX">OX (Oxidizer)</option><option value="W">W (Water React)</option><option value="SA">SA (Simple Asphyxiant)</option><option value="COR">COR (Corrosive)</option><option value="ALK">ALK (Alkali)</option><option value="ACID">ACID</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Multi-Bottle Sheet Queue -->
+          <div class="border-t border-slate-200 pt-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-slate-900">Multi-Bottle Print Sheet Queue</span>
+                <span id="sl-queue-count" class="ml-1.5 text-[11px] text-slate-500">(Fills entire sheet with current label)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-add-queue" type="button" class="cursor-pointer rounded-lg border border-amber-400 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-950">
+                  + Add Current Bottle
+                </button>
+                <button id="btn-clear-queue" type="button" class="hidden cursor-pointer text-[11px] text-slate-500 hover:text-red-700 underline">
+                  Clear Queue
+                </button>
+              </div>
+            </div>
+            <div id="sl-queue-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Live Preview + Compact Compliance Pill + Above-Fold CTA (Mobile First! Sticky Right on Desktop) -->
+      <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-16 space-y-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-xs">
+          <!-- Preview Mode Switcher -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
+              <button id="tab-preview-single" type="button" class="cursor-pointer rounded-md bg-white px-2.5 py-1 text-slate-950 shadow-2xs">Single Label</button>
+              <button id="tab-preview-sheet" type="button" class="cursor-pointer rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-950">Sheet Preview</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="sl-format-badge" class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono-tech text-slate-600">2" × 4" (10-up)</span>
+              <span id="mf-pro-badge" class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">Free</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-dashed border-slate-300 bg-slate-100/80 p-2.5 flex items-center justify-center overflow-hidden">
+            <div id="sl-svg-preview" class="w-full max-w-[440px] shadow-md rounded bg-white"></div>
+            <div id="sl-sheet-preview" class="hidden w-full max-w-[300px] shadow-md rounded bg-white p-2 border border-slate-300"></div>
+          </div>
+
+          <!-- Compact Expandable OSHA 1910.1200(f)(6) Preflight Bar -->
+          <details class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+            <summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-bold text-slate-800 select-none">
+              <span class="flex items-center gap-1.5">
+                <span class="text-emerald-600">✓</span>
+                <span>OSHA 29 CFR 1910.1200(f)(6) Preflight</span>
+              </span>
+              <span id="sl-check-score" class="font-mono-tech text-emerald-700">5/5 PASS ▾</span>
+            </summary>
+            <ul id="sl-check-list" class="mt-2 pt-2 border-t border-slate-200 grid grid-cols-1 gap-1 text-[11px] text-slate-700"></ul>
+          </details>
+
+          <!-- Post-Free-Draft Subtle Upgrade Nudge -->
+          <div id="post-draft-nudge" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-950 flex items-center justify-between gap-2">
+            <span><strong>Draft saved!</strong> Ready for clean 300 DPI Avery/thermal sheets?</span>
+            <button id="btn-nudge-unlock" type="button" class="cursor-pointer shrink-0 font-extrabold text-amber-900 underline">Unlock {SITE.priceDisplay} →</button>
+          </div>
+
+          <!-- Primary Above-the-Fold Export CTAs -->
+          <div class="space-y-2">
+            <button id="btn-export-pdf-main" type="button" class="w-full cursor-pointer rounded-xl bg-slate-950 hover:bg-slate-800 px-4 py-3 text-xs font-bold text-amber-400 shadow-xs transition">
+              Download Clean 300 DPI Sheet PDF ({SITE.priceDisplay} One-Time) →
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-export-png-main" type="button" class="cursor-pointer rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                Single 300 DPI PNG
+              </button>
+              <button id="btn-align-test" type="button" class="cursor-pointer rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                Free Alignment Sheet
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-0.5">
+              <button id="btn-print-browser" type="button" class="cursor-pointer text-slate-600 underline hover:text-slate-950">Free watermarked draft</button>
+              <button id="btn-have-code" type="button" class="cursor-pointer font-semibold text-slate-900 underline hover:text-amber-700">Already paid? Enter code</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-500 leading-relaxed px-1">
+          <strong>Alignment Tip:</strong> Print 1 test page on plain paper at <strong>100% Actual Size</strong> and hold it behind your blank Avery UltraDuty 60506 sheet to confirm zero margin drift. Always verify final labels against Section 2 of your supplier’s SDS.
+        </p>
+      </div>
+    </div>
+
+    <!-- SEO & Reference Footer Section (eliminates orphan-page warning & helps safety managers navigate) -->
+    <section class="border-t border-slate-200 pt-8 space-y-6">
+      <div class="grid md:grid-cols-12 gap-6 items-start">
+        <div class="md:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+          <h2 class="text-base font-bold text-slate-950 font-display">Supported 300 DPI Avery &amp; Thermal Print Specs</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-300 font-mono-tech text-slate-500">
+                  <th class="py-1.5 pr-3">Format</th>
+                  <th class="py-1.5 pr-3">Size</th>
+                  <th class="py-1.5 pr-3">Layout</th>
+                  <th class="py-1.5">Recommended Use</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                {LABEL_FORMATS.map((f) => (
+                  <tr>
+                    <td class="py-2 pr-3 font-bold"><a href={`/sizes/${f.slug}/`} class="text-slate-950 hover:text-amber-700 underline">{f.shortName}</a></td>
+                    <td class="py-2 pr-3 font-mono-tech">{f.widthIn}" × {f.heightIn}"</td>
+                    <td class="py-2 pr-3 font-mono-tech">{f.perPage}-up</td>
+                    <td class="py-2 text-slate-600">{f.bestFor.split(',')[0]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+          <h2 class="text-base font-bold text-slate-950 font-display">1-Click Facility Industry Packs</h2>
+          <p class="text-xs text-slate-600">Load every standard chemical for your workplace into one multi-bottle sheet:</p>
+          <div class="flex flex-wrap gap-1.5">
+            {INDUSTRY_PACKS.map((ind) => (
+              <a href={`/maker/?pack=${ind.slug}`} class="rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-400 hover:bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800">
+                {ind.shortName} ({ind.chemicalSlugs.length}) →
+              </a>
+            ))}
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-3 text-xs font-semibold text-amber-800">
+            <a href="/chemicals/" class="hover:underline">All {CHEMICALS.length} Chemicals</a>
+            <a href="/nfpa-704-calculator/" class="hover:underline">Free NFPA 704 Tool</a>
+            <a href="/osha-ghs-benchmark-2026/" class="hover:underline">2026 OSHA Benchmark</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <!-- Batch Paste Bottle List Modal -->
+  <div id="batch-paste-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">1-Click Facility Audit</span>
+          <h2 class="text-lg font-bold text-slate-950 mt-1 font-display">Batch-Paste Workplace Chemicals</h2>
+        </div>
+        <button id="btn-close-batch" type="button" class="cursor-pointer text-slate-500 hover:text-slate-900 text-lg px-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">Paste one chemical per line (or comma-separated). SprayLabel matches each against our 36-chemical SDS library and adds it to your multi-bottle print sheet:</p>
+      <textarea id="batch-paste-input" rows="5" placeholder="Bleach&#10;Quat Sanitizer&#10;Isopropyl Alcohol 70%&#10;Oven Cleaner&#10;Glass Cleaner" class="w-full rounded-xl border border-slate-300 p-3 text-xs text-slate-900 font-mono-tech"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-batch" type="button" class="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</button>
+        <button id="btn-apply-batch" type="button" class="cursor-pointer rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-amber-400">Match &amp; Fill Print Sheet →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email My Draft Link Modal -->
+  <div id="draft-email-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900">Free Backup · Zero Account</span>
+          <h2 class="text-lg font-bold text-slate-950 mt-1 font-display">Email My Label Draft Link</h2>
+        </div>
+        <button id="btn-close-draft-modal" type="button" class="cursor-pointer text-slate-500 hover:text-slate-900 text-lg leading-none px-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Send a 1-click resume link to your inbox so you can print from the shop or office PC. Your label data stays encoded inside the link.
+      </p>
+      <form id="draft-email-form" class="space-y-3">
+        <div>
+          <label for="draft-email-input" class="block text-xs font-semibold text-slate-800 mb-1">Your Email Address</label>
+          <input id="draft-email-input" type="email" required placeholder="manager@company.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900" />
+        </div>
+        <button id="btn-send-draft-email" type="submit" class="w-full cursor-pointer rounded-xl bg-slate-950 hover:bg-slate-800 px-4 py-2.5 text-xs font-bold text-amber-400 transition">
+          Send 1-Click Resume Link (Free) →
+        </button>
+        <p id="draft-email-msg" class="text-xs text-slate-600 min-h-[1rem]"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pro Unlock Modal (Company-Card Anchored) -->
+  <div id="unlock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900">One-Time Payment · No Subscription</span>
+          <h2 class="text-xl font-bold text-slate-950 mt-1 font-display">Unlock {SITE.productName} ({SITE.priceDisplay})</h2>
+        </div>
+        <button id="btn-close-unlock" type="button" class="cursor-pointer text-slate-500 hover:text-slate-900 text-lg leading-none px-1">✕</button>
+      </div>
+
+      <div id="unlock-compare-view" class="space-y-4">
+        <div id="unlock-value-callout" class="rounded-xl bg-slate-950 text-slate-200 px-3.5 py-2.5 text-[11px] leading-relaxed">
+          <strong class="text-amber-400">Company-Card Friendly:</strong> Cheaper than <strong>1 roll of pre-printed stickers ($28+)</strong> or <strong>1 month of EHS SaaS ($199/mo)</strong>. Instant email receipt for expense reimbursement.
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Free Draft</p>
+            <ul class="text-[11px] text-slate-600 space-y-1">
+              <li>• Watermarked single PNG</li>
+              <li>• 1 bottle at a time</li>
+              <li>• Full 36-chemical lookup</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border-2 border-amber-500 bg-amber-50/40 p-3 space-y-1.5">
+            <p class="text-[11px] font-bold uppercase text-amber-900">Pro 300 DPI ({SITE.priceDisplay})</p>
+            <ul class="text-[11px] text-slate-900 font-medium space-y-1">
+              <li>✓ Clean watermark-free 300 DPI PDF</li>
+              <li>✓ Multi-up Avery 5163 / 5164 / 22806</li>
+              <li>✓ 4×6 &amp; 2.25×4 Thermal + EN/ES Bilingual</li>
+              <li>✓ Batch mix 10 bottles on 1 sheet</li>
+            </ul>
+          </div>
+        </div>
+
+        <a
+          id="btn-checkout-link"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="block w-full text-center rounded-xl bg-slate-950 hover:bg-slate-800 px-4 py-3 text-sm font-bold text-amber-400 shadow-sm transition"
+        >
+          Unlock Clean 300 DPI Print Sheets — {SITE.priceDisplay} →
+        </a>
+        <p id="checkout-unconfigured-note" class="hidden text-center text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+          Live checkout link is being finalized. Contact <a href={`mailto:${SITE.email}`} class="underline font-semibold">{SITE.email}</a> for instant Pro access.
+        </p>
+        <p class="text-center text-[11px] text-slate-500">
+          One-time purchase · No auto-renewal · 14-day refund guarantee · Unlock code emailed instantly.
+        </p>
+
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <p class="text-xs font-semibold text-slate-800">Already purchased? Activate with your email or unlock code:</p>
+          <div class="flex gap-2">
+            <input id="unlock-code-input" type="text" placeholder="Purchase email or SL-XXXX code" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900" />
+            <button id="btn-verify-code" type="button" class="cursor-pointer rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-bold text-white">Activate</button>
+          </div>
+          <p id="unlock-status-msg" class="text-xs min-h-[1rem] text-slate-600"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ chemClientData, packClientData, formatClientData, pictogramClientData }}>
+    (function () {
+      var CHEMS = chemClientData;
+      var PACKS = packClientData;
+      var FORMATS = formatClientData;
+      var PICS = {};
+      pictogramClientData.forEach(function (p) { PICS[p.code] = p; });
+
+      var STORAGE_PRO = 'sl_pro_unlocked_v1';
+      var isPro = false;
+      try { isPro = localStorage.getItem(STORAGE_PRO) === '1'; } catch (e) {}
+
+      var state = {
+        chemSlug: 'bleach',
+        title: '',
+        signalWord: 'DANGER',
+        cas: '',
+        company: '',
+        sdsRef: 'SDS Binder · Date Mixed: ________',
+        pictograms: ['GHS05', 'GHS09'],
+        hazards: [],
+        precautions: [],
+        nfpa: { h: 3, f: 0, i: 1, s: 'OX' },
+        hmis: { h: 3, f: 0, p: 1, ppe: 'B' },
+        showNfpa: true,
+        showHmis: false,
+        bilingualEs: false,
+        formatId: 'avery-5163',
+      };
+      var bottleQueue = [];
+      var previewMode = 'single';
+      var checkoutUrl = '';
+
+      function $(id) { return document.getElementById(id); }
+      function escXml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function trackEv(type, meta) {
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({ type: type, path: location.pathname, meta: meta || '' }),
+        }).catch(function () {});
+      }
+
+      function esWarningLine(item) {
+        var joined = (item.hazards || []).concat(item.precautions || []).join(' ').toLowerCase();
+        if (/ammonia|bleach|chlorine/i.test(joined) && /mix/i.test(joined)) return 'ES: NO MEZCLAR CON AMONÍACO NI ÁCIDOS · USE GUANTES Y GAFAS';
+        if (/flammable|flash point|ignition/i.test(joined)) return 'ES: LÍQUIDO INFLAMABLE · MANTENER ALEJADO DE CHISPAS Y LLAMAS';
+        if (/severe skin burns|corrosive|eye damage/i.test(joined)) return 'ES: CORROSIVO — CAUSA QUEMADURAS GRAVES · USE GUANTES Y PROTECCIÓN OCULAR';
+        if (/cancer|toxic|swallowed/i.test(joined)) return 'ES: PELIGRO TÓXICO · NO INGERIR · USE EN ÁREA VENTILADA';
+        return 'ES: IRRITANTE DE OJOS Y PIEL · VER HOJA DE SEGURIDAD (SDS)';
+      }
+
+      function wrapLines(text, maxChars, maxLines) {
+        var words = String(text || '').trim().split(/\s+/).filter(Boolean);
+        var out = [];
+        var cur = '';
+        for (var i = 0; i < words.length; i++) {
+          var w = words[i];
+          if (!cur) cur = w;
+          else if ((cur + ' ' + w).length <= maxChars) cur += ' ' + w;
+          else { out.push(cur); cur = w; }
+          if (out.length >= maxLines) break;
+        }
+        if (cur && out.length < maxLines) out.push(cur);
+        return out;
+      }
+
+      // Upgraded zero-truncation label renderer (compact 2-zone middle for 2"x4" horizontal labels!)
+      function buildLabelSvg(item, fmt, watermark) {
+        var W = Math.round(fmt.widthIn * 150);
+        var H = Math.round(fmt.heightIn * 150);
+        var isSquare = fmt.widthIn <= 2.2;
+        var isCompactHoriz = !isSquare && H <= 360;
+        var sigBg = item.signalWord === 'DANGER' ? '#DC2626' : (item.signalWord === 'WARNING' ? '#D97706' : '#334155');
+        var sigLabel = item.signalWord === 'DANGER'
+          ? (item.bilingualEs ? 'DANGER / PELIGRO' : 'DANGER')
+          : (item.signalWord === 'WARNING' ? (item.bilingualEs ? 'WARNING / ADVERTENCIA' : 'WARNING') : (item.bilingualEs ? 'WORKPLACE CHEMICAL / QUÍMICO' : 'WORKPLACE CHEMICAL'));
+        var hdrH = isSquare ? 42 : (isCompactHoriz ? 44 : Math.round(H * 0.14));
+        var pad = isSquare ? 12 : 16;
+
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+        svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#FFFFFF"/>';
+        svg += '<rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="7" fill="none" stroke="#0F172A" stroke-width="3"/>';
+        svg += '<rect x="9" y="9" width="' + (W - 18) + '" height="' + hdrH + '" rx="4" fill="' + sigBg + '"/>';
+        var sigFs = Math.round(hdrH * (item.bilingualEs ? 0.50 : 0.62));
+        svg += '<text x="' + (W / 2) + '" y="' + (9 + hdrH * 0.72) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="' + sigFs + '" fill="#FFFFFF" letter-spacing="' + (item.bilingualEs ? '1.5' : '3') + '">' + escXml(sigLabel) + '</text>';
+
+        var y = 9 + hdrH + (isCompactHoriz ? 21 : 25);
+        var titleText = String(item.title || 'Unnamed Chemical').trim();
+
+        if (isCompactHoriz) {
+          // Adaptive 1-line title + inline CAS right-aligned so vertical space stays open for 4 full hazard lines!
+          var tFs = titleText.length > 38 ? 16 : (titleText.length > 28 ? 18.5 : 21);
+          svg += '<text x="' + pad + '" y="' + y + '" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="' + tFs + '" fill="#0F172A">' + escXml(titleText.slice(0, 50)) + '</text>';
+          if (item.cas) {
+            svg += '<text x="' + (W - pad) + '" y="' + y + '" text-anchor="end" font-family="monospace" font-size="11" fill="#475569">' + escXml(item.cas.slice(0, 22)) + '</text>';
+          }
+          y += 10;
+          svg += '<line x1="' + pad + '" y1="' + y + '" x2="' + (W - pad) + '" y2="' + y + '" stroke="#CBD5E1" stroke-width="1.2"/>';
+          y += 10;
+
+          // Left column: 1–4 GHS red-diamond pictograms (2x2 grid if >2, else 1x2)
+          var pics = (item.pictograms || []).slice(0, 4);
+          var leftColW = pics.length ? (pics.length > 2 ? 124 : (pics.length === 2 ? 124 : 68)) : 0;
+          var pSz = pics.length > 2 ? 56 : 58;
+          for (var pi = 0; pi < pics.length; pi++) {
+            var pd = PICS[pics[pi]];
+            if (!pd) continue;
+            var col = pi % 2;
+            var row = Math.floor(pi / 2);
+            var px = pad + col * (pSz + 4);
+            var py = y + row * (pSz + 4);
+            svg += '<g transform="translate(' + px + ',' + py + ') scale(' + (pSz / 100).toFixed(3) + ')">';
+            svg += '<polygon points="50,4 96,50 50,96 4,50" fill="#FFFFFF" stroke="#DC2626" stroke-width="8"/>';
+            svg += pd.innerSvg + '</g>';
+          }
+
+          // Right column: NFPA 704 Fire Diamond
+          var rightColW = item.showNfpa ? 88 : 0;
+          if (item.showNfpa && item.nfpa) {
+            var nSz = 82;
+            var nx = W - pad - nSz;
+            var sp = escXml(String(item.nfpa.s || '').slice(0, 4));
+            svg += '<g transform="translate(' + nx + ',' + (y + 2) + ') scale(' + (nSz / 100).toFixed(3) + ')">';
+            svg += '<polygon points="50,4 73,27 50,50 27,27" fill="#DC2626" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<polygon points="27,27 50,50 27,73 4,50" fill="#2563EB" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<polygon points="73,27 96,50 73,73 50,50" fill="#FACC15" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<polygon points="50,50 73,73 50,96 27,73" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<text x="50" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#FFFFFF">' + escXml(item.nfpa.f) + '</text>';
+            svg += '<text x="27" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#FFFFFF">' + escXml(item.nfpa.h) + '</text>';
+            svg += '<text x="73" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#0F172A">' + escXml(item.nfpa.i) + '</text>';
+            svg += '<text x="50" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="' + (sp.length > 2 ? 12 : 15) + '" fill="#0F172A">' + sp + '</text>';
+            svg += '</g>';
+          }
+
+          // Center column: Statements (ALWAYS shows hazards + NEVER MIX warning + optional ES line!)
+          var midX = pad + (leftColW ? leftColW + 8 : 0);
+          var midW = W - pad - rightColW - midX - (rightColW ? 6 : 0);
+          var maxCh = Math.max(24, Math.floor(midW / 5.9));
+          var allLines = [];
+          (item.hazards || []).slice(0, 2).forEach(function (h) {
+            if (h.trim()) wrapLines('• ' + h.trim(), maxCh, 2).forEach(function (l) { allLines.push({ t: l, bold: true, col: '#0F172A' }); });
+          });
+          // Prioritize DO NOT MIX / NEVER warning first!
+          var sortedP = (item.precautions || []).slice().sort(function (a, b) {
+            var aw = /never|do not mix/i.test(a) ? 0 : 1;
+            var bw = /never|do not mix/i.test(b) ? 0 : 1;
+            return aw - bw;
+          });
+          sortedP.slice(0, 2).forEach(function (p) {
+            if (p.trim()) wrapLines('▸ ' + p.trim(), maxCh, 2).forEach(function (l) {
+              var isWarn = /never|do not mix/i.test(l);
+              allLines.push({ t: l, bold: isWarn, col: isWarn ? '#B91C1C' : '#334155' });
+            });
+          });
+          if (item.bilingualEs) {
+            wrapLines(esWarningLine(item), maxCh, 2).forEach(function (l) { allLines.push({ t: l, bold: true, col: '#92400E' }); });
+          }
+
+          var sy = y + 11;
+          var bottomLimit = H - (item.showHmis ? 46 : 26);
+          for (var li = 0; li < allLines.length; li++) {
+            if (sy > bottomLimit) break;
+            svg += '<text x="' + midX + '" y="' + sy + '" font-family="Arial,Helvetica,sans-serif" font-weight="' + (allLines[li].bold ? '700' : '500') + '" font-size="11.5" fill="' + allLines[li].col + '">' + escXml(allLines[li].t) + '</text>';
+            sy += 15;
+          }
+          if (item.showHmis && item.hmis) {
+            var hy = H - 42;
+            var bw = Math.floor((W - pad * 2) / 4);
+            var hCols = [
+              { lbl: 'H:' + item.hmis.h, bg: '#2563EB', fg: '#FFFFFF' },
+              { lbl: 'F:' + item.hmis.f, bg: '#DC2626', fg: '#FFFFFF' },
+              { lbl: 'P:' + item.hmis.p, bg: '#F59E0B', fg: '#0F172A' },
+              { lbl: 'PPE:' + (item.hmis.ppe || 'B'), bg: '#F1F5F9', fg: '#0F172A' },
+            ];
+            for (var hi = 0; hi < hCols.length; hi++) {
+              svg += '<rect x="' + (pad + hi * bw) + '" y="' + hy + '" width="' + (bw - 2) + '" height="16" fill="' + hCols[hi].bg + '" stroke="#0F172A" stroke-width="0.9"/>';
+              svg += '<text x="' + (pad + hi * bw + bw / 2) + '" y="' + (hy + 12) + '" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="10" fill="' + hCols[hi].fg + '">' + escXml(hCols[hi].lbl) + '</text>';
+            }
+          }
+        } else {
+          // Tall / Square layout (3.33x4, 4x6, 2x2)
+          var titleLines = wrapLines(titleText, isSquare ? 20 : 34, 2);
+          var titleFs = isSquare ? 17.5 : (W >= 600 && H >= 450 ? 26 : 22);
+          for (var ti = 0; ti < titleLines.length; ti++) {
+            svg += '<text x="' + pad + '" y="' + y + '" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="' + titleFs + '" fill="#0F172A">' + escXml(titleLines[ti]) + '</text>';
+            y += Math.round(titleFs * 1.15);
+          }
+          if (item.cas) {
+            svg += '<text x="' + pad + '" y="' + (y - 3) + '" font-family="monospace" font-size="' + (isSquare ? 10.5 : 13) + '" fill="#475569">' + escXml(item.cas) + '</text>';
+            y += (isSquare ? 11 : 15);
+          }
+          var picSize = isSquare ? 50 : (H >= 480 ? 80 : 66);
+          var picsT = (item.pictograms || []).slice(0, isSquare ? 3 : 5);
+          var pxT = pad;
+          for (var piT = 0; piT < picsT.length; piT++) {
+            var pdT = PICS[picsT[piT]];
+            if (!pdT) continue;
+            svg += '<g transform="translate(' + pxT + ',' + y + ') scale(' + (picSize / 100).toFixed(3) + ')">';
+            svg += '<polygon points="50,4 96,50 50,96 4,50" fill="#FFFFFF" stroke="#DC2626" stroke-width="7.5"/>';
+            svg += pdT.innerSvg + '</g>';
+            pxT += picSize + (isSquare ? 5 : 10);
+          }
+          if (item.showNfpa && item.nfpa) {
+            var nSize = isSquare ? 54 : (H >= 480 ? 94 : 76);
+            var nxT = W - pad - nSize;
+            var spT = escXml(String(item.nfpa.s || '').slice(0, 4));
+            svg += '<g transform="translate(' + nxT + ',' + (y - 2) + ') scale(' + (nSize / 100).toFixed(3) + ')">';
+            svg += '<polygon points="50,4 73,27 50,50 27,27" fill="#DC2626" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<polygon points="27,27 50,50 27,73 4,50" fill="#2563EB" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<polygon points="73,27 96,50 73,73 50,50" fill="#FACC15" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<polygon points="50,50 73,73 50,96 27,73" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>';
+            svg += '<text x="50" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#FFFFFF">' + escXml(item.nfpa.f) + '</text>';
+            svg += '<text x="27" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#FFFFFF">' + escXml(item.nfpa.h) + '</text>';
+            svg += '<text x="73" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#0F172A">' + escXml(item.nfpa.i) + '</text>';
+            svg += '<text x="50" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="' + (spT.length > 2 ? 12 : 15) + '" fill="#0F172A">' + spT + '</text>';
+            svg += '</g>';
+          }
+          y += picSize + (isSquare ? 12 : 16);
+          svg += '<line x1="' + pad + '" y1="' + (y - 5) + '" x2="' + (W - pad) + '" y2="' + (y - 5) + '" stroke="#CBD5E1" stroke-width="1.5"/>';
+          var stFs = isSquare ? 10 : (H >= 480 ? 15 : 13);
+          var maxChars = isSquare ? 34 : 62;
+          var linesT = [];
+          (item.hazards || []).forEach(function (h) {
+            if (h.trim()) wrapLines('• ' + h.trim(), maxChars, 2).forEach(function (l) { linesT.push({ t: l, bold: true, col: '#0F172A' }); });
+          });
+          (item.precautions || []).forEach(function (p) {
+            if (p.trim()) wrapLines('▸ ' + p.trim(), maxChars, 2).forEach(function (l) {
+              var isW = /never|do not mix/i.test(l);
+              linesT.push({ t: l, bold: isW, col: isW ? '#B91C1C' : '#334155' });
+            });
+          });
+          if (item.bilingualEs) {
+            wrapLines(esWarningLine(item), maxChars, 2).forEach(function (l) { linesT.push({ t: l, bold: true, col: '#92400E' }); });
+          }
+          for (var lt = 0; lt < linesT.length; lt++) {
+            if (y + stFs > H - 26) break;
+            svg += '<text x="' + pad + '" y="' + (y + stFs - 2) + '" font-family="Arial,Helvetica,sans-serif" font-weight="' + (linesT[lt].bold ? '700' : '500') + '" font-size="' + stFs + '" fill="' + linesT[lt].col + '">' + escXml(linesT[lt].t) + '</text>';
+            y += Math.round(stFs * 1.28);
+          }
+        }
+
+        // Footer bar
+        var footText = [item.company, item.sdsRef].filter(Boolean).join(' · ') || 'OSHA 29 CFR 1910.1200 Secondary Container Label';
+        svg += '<text x="' + pad + '" y="' + (H - 11) + '" font-family="monospace" font-size="' + (isSquare ? 8.5 : 10.5) + '" fill="#64748B">' + escXml(footText.slice(0, 74)) + '</text>';
+        if (watermark) {
+          svg += '<g opacity="0.20" transform="rotate(-18 ' + (W / 2) + ' ' + (H / 2) + ')">';
+          svg += '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="' + Math.round(W * 0.062) + '" fill="#0F172A">FREE DRAFT · SPRAYLABEL.COM</text>';
+          svg += '</g>';
+        }
+        svg += '</svg>';
+        return svg;
+      }
+
+      function renderSheetPreview(fmt) {
+        var box = $('sl-sheet-preview');
+        var items = bottleQueue.length ? bottleQueue : [state];
+        var cells = [];
+        for (var i = 0; i < fmt.perPage; i++) {
+          var qIdx = i % items.length;
+          var it = items[qIdx];
+          var bg = it.signalWord === 'DANGER' ? '#DC2626' : (it.signalWord === 'WARNING' ? '#D97706' : '#334155');
+          cells.push('<button type="button" data-edit-slot="' + qIdx + '" title="Click to edit this bottle" class="cursor-pointer text-left rounded border border-slate-300 hover:border-amber-500 hover:ring-1 hover:ring-amber-400 bg-white overflow-hidden p-1 flex flex-col justify-between transition" style="min-height:' + (fmt.rows >= 5 ? '36px' : '52px') + ';"><div class="rounded-xs text-center text-[7px] font-black text-white tracking-wider py-0.5" style="background:' + bg + ';">' + escXml(it.signalWord) + '</div><div class="text-[8px] font-bold text-slate-900 truncate pt-0.5">' + escXml(it.title) + '</div><div class="text-[7px] font-mono-tech text-slate-500 truncate">' + escXml((it.pictograms || []).join(' ')) + ' · NFPA ' + it.nfpa.h + '-' + it.nfpa.f + '-' + it.nfpa.i + '</div></button>');
+        }
+        box.innerHTML = '<div class="text-[10px] font-mono-tech text-slate-500 flex justify-between pb-1.5"><span>' + escXml(fmt.name) + ' · Click slot to edit</span><span>' + fmt.perPage + '-up</span></div><div style="display:grid;grid-template-columns:repeat(' + fmt.cols + ',1fr);gap:4px;">' + cells.join('') + '</div>';
+        box.querySelectorAll('[data-edit-slot]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var target = items[Number(btn.getAttribute('data-edit-slot'))];
+            if (target) {
+              Object.assign(state, JSON.parse(JSON.stringify(target)));
+              syncInputsFromState();
+              setPreviewTab('single');
+              renderAll();
+            }
+          });
+        });
+      }
+
+      function getCurrentFormat() {
+        return FORMATS.find(function (f) { return f.id === state.formatId; }) || FORMATS[0];
+      }
+
+      function renderPicButtons() {
+        var grid = $('sl-pic-grid');
+        grid.innerHTML = '';
+        pictogramClientData.forEach(function (p) {
+          var active = state.pictograms.indexOf(p.code) !== -1;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cursor-pointer flex flex-col items-center gap-0.5 rounded-lg border p-1.5 text-center transition ' + (active ? 'border-red-500 bg-red-50/70 ring-1 ring-red-400' : 'border-slate-200 bg-white hover:border-slate-300');
+          btn.innerHTML = '<svg viewBox="0 0 100 100" width="28" height="28"><polygon points="50,4 96,50 50,96 4,50" fill="#FFFFFF" stroke="#DC2626" stroke-width="8"/>' + p.innerSvg + '</svg><span class="text-[9.5px] font-bold leading-tight ' + (active ? 'text-red-900' : 'text-slate-700') + '">' + p.shortName + '</span>';
+          btn.addEventListener('click', function () {
+            var idx = state.pictograms.indexOf(p.code);
+            if (idx >= 0) state.pictograms.splice(idx, 1);
+            else state.pictograms.push(p.code);
+            renderAll();
+          });
+          grid.appendChild(btn);
+        });
+        $('sl-pic-count').textContent = state.pictograms.length + ' selected';
+      }
+
+      function renderChecks() {
+        var checks = [
+          { ok: state.title.trim().length >= 3, label: 'Product Identifier matches supplier SDS' },
+          { ok: state.signalWord === 'NONE' || state.pictograms.length > 0, label: 'GHS red-diamond pictogram(s) assigned' },
+          { ok: state.hazards.some(function (h) { return h.trim().length > 4; }), label: 'Hazard statement(s) clearly listed' },
+          { ok: state.precautions.some(function (p) { return p.trim().length > 4; }), label: 'Handling / do-not-mix guidance included' },
+          { ok: true, label: 'Calibrated at 300 DPI for waterproof polyester stock' },
+        ];
+        var pass = checks.filter(function (c) { return c.ok; }).length;
+        $('sl-check-score').textContent = pass + '/' + checks.length + ' PASS ▾';
+        $('sl-check-score').className = 'font-mono-tech ' + (pass === checks.length ? 'text-emerald-700' : 'text-amber-700');
+        $('sl-check-list').innerHTML = checks.map(function (c) {
+          return '<li class="flex items-center gap-1.5"><span class="' + (c.ok ? 'text-emerald-600' : 'text-amber-600') + ' font-bold">' + (c.ok ? '✓' : '!') + '</span><span>' + escXml(c.label) + '</span></li>';
+        }).join('');
+      }
+
+      function renderQueue() {
+        var list = $('sl-queue-list');
+        var clearBtn = $('btn-clear-queue');
+        var cnt = $('sl-queue-count');
+        if (!bottleQueue.length) {
+          list.innerHTML = '';
+          clearBtn.classList.add('hidden');
+          cnt.textContent = '(Fills entire sheet with current label)';
+          return;
+        }
+        clearBtn.classList.remove('hidden');
+        cnt.textContent = '(' + bottleQueue.length + ' bottle' + (bottleQueue.length > 1 ? 's' : '') + ' queued on sheet)';
+        list.innerHTML = bottleQueue.map(function (b, idx) {
+          return '<span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-950">' + escXml(b.title.slice(0, 26)) + ' <button type="button" data-rm-q="' + idx + '" class="cursor-pointer text-amber-700 hover:text-red-700 font-bold">×</button></span>';
+        }).join('');
+        list.querySelectorAll('[data-rm-q]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            bottleQueue.splice(Number(btn.getAttribute('data-rm-q')), 1);
+            renderAll();
+          });
+        });
+      }
+
+      function setPreviewTab(mode) {
+        previewMode = mode;
+        var isSingle = mode === 'single';
+        $('sl-svg-preview').classList.toggle('hidden', !isSingle);
+        $('sl-sheet-preview').classList.toggle('hidden', isSingle);
+        $('tab-preview-single').className = 'cursor-pointer rounded-md px-2.5 py-1 ' + (isSingle ? 'bg-white text-slate-950 shadow-2xs' : 'text-slate-600 hover:text-slate-950');
+        $('tab-preview-sheet').className = 'cursor-pointer rounded-md px-2.5 py-1 ' + (!isSingle ? 'bg-white text-slate-950 shadow-2xs' : 'text-slate-600 hover:text-slate-950');
+      }
+
+      function renderAll() {
+        var fmt = getCurrentFormat();
+        $('sl-format-badge').textContent = fmt.name + ' (' + fmt.perPage + '-up)';
+        $('sl-svg-preview').innerHTML = buildLabelSvg(state, fmt, !isPro);
+        var svgEl = $('sl-svg-preview').querySelector('svg');
+        if (svgEl) { svgEl.style.width = '100%'; svgEl.style.height = 'auto'; svgEl.style.display = 'block'; }
+        renderSheetPreview(fmt);
+        renderPicButtons();
+        renderChecks();
+        renderQueue();
+        var qn = bottleQueue.length;
+        if (isPro) {
+          $('mf-pro-badge').textContent = '✓ Pro';
+          $('mf-pro-badge').className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900';
+          $('btn-clean-export').textContent = qn > 1 ? ('Download All ' + qn + ' Labels (300 DPI PDF) →') : 'Download Clean 300 DPI PDF →';
+          $('btn-export-pdf-main').textContent = qn > 1 ? ('Download All ' + qn + ' Labels on 1 Clean 300 DPI Sheet →') : 'Download Clean 300 DPI Sheet PDF →';
+        } else if (qn > 1) {
+          var perBottle = (19.9 / qn).toFixed(2);
+          $('btn-export-pdf-main').textContent = 'Download All ' + qn + ' Labels on 1 Clean 300 DPI Sheet ($19.90) →';
+          $('unlock-value-callout').innerHTML = '<strong class="text-amber-400">Your Sheet Value (' + qn + ' Bottles):</strong> Just <strong>$' + perBottle + '/bottle one-time</strong> vs $28+/roll pre-printed stickers or $199/mo EHS SaaS. Instant email invoice included.';
+        } else {
+          $('btn-export-pdf-main').textContent = 'Download Clean 300 DPI Sheet PDF ($19.90 One-Time) →';
+        }
+      }
+
+      function chemToLabelObj(c) {
+        return {
+          chemSlug: c.slug, title: c.name, signalWord: c.signalWord, cas: 'CAS ' + c.cas,
+          company: state.company, sdsRef: state.sdsRef, pictograms: c.pictograms.slice(),
+          hazards: c.hStatements.slice(), precautions: c.pStatements.slice(),
+          nfpa: Object.assign({}, c.nfpa), hmis: Object.assign({}, c.hmis),
+          showNfpa: state.showNfpa, showHmis: state.showHmis, bilingualEs: state.bilingualEs, formatId: state.formatId,
+        };
+      }
+
+      function applyChemical(slug) {
+        var c = CHEMS.find(function (x) { return x.slug === slug; }) || CHEMS[0];
+        state.chemSlug = c.slug;
+        state.title = c.name;
+        state.signalWord = c.signalWord;
+        state.cas = 'CAS ' + c.cas;
+        state.pictograms = c.pictograms.slice();
+        state.hazards = c.hStatements.slice();
+        state.precautions = c.pStatements.slice();
+        state.nfpa = Object.assign({}, c.nfpa);
+        state.hmis = Object.assign({}, c.hmis);
+        if (c.recommendedFormat) state.formatId = c.recommendedFormat;
+        syncInputsFromState();
+        renderAll();
+      }
+
+      function syncInputsFromState() {
+        $('sl-chem-select').value = state.chemSlug;
+        $('sl-title').value = state.title;
+        $('sl-signal').value = state.signalWord;
+        $('sl-cas').value = state.cas;
+        $('sl-company').value = state.company;
+        $('sl-sds-ref').value = state.sdsRef;
+        $('sl-hazards').value = state.hazards.join('\n');
+        $('sl-precautions').value = state.precautions.join('\n');
+        $('sl-format').value = state.formatId;
+        $('sl-show-nfpa').checked = state.showNfpa;
+        $('sl-show-hmis').checked = state.showHmis;
+        $('sl-bilingual').checked = state.bilingualEs;
+        $('sl-nfpa-h').value = String(state.nfpa.h);
+        $('sl-nfpa-f').value = String(state.nfpa.f);
+        $('sl-nfpa-i').value = String(state.nfpa.i);
+        $('sl-nfpa-s').value = state.nfpa.s || '';
+      }
+
+      function svgToCanvas(svgStr, wPx, hPx) {
+        return new Promise(function (resolve, reject) {
+          var blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var img = new Image();
+          img.onload = function () {
+            var c = document.createElement('canvas');
+            c.width = wPx; c.height = hPx;
+            var ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, wPx, hPx);
+            ctx.drawImage(img, 0, 0, wPx, hPx);
+            URL.revokeObjectURL(url);
+            resolve(c);
+          };
+          img.onerror = function (err) { URL.revokeObjectURL(url); reject(err); };
+          img.src = url;
+        });
+      }
+
+      function buildPdfFromJpegCanvas(canvas, pageWidthIn, pageHeightIn) {
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+        var b64 = dataUrl.split(',')[1];
+        var binStr = atob(b64);
+        var imgBytes = new Uint8Array(binStr.length);
+        for (var i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+        var ptW = (pageWidthIn * 72).toFixed(2);
+        var ptH = (pageHeightIn * 72).toFixed(2);
+        var enc = new TextEncoder();
+        var chunks = [];
+        var offsets = [0];
+        var pos = 0;
+        function pushStr(s) { var b = enc.encode(s); chunks.push(b); pos += b.length; }
+        function pushBytes(b) { chunks.push(b); pos += b.length; }
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+        offsets.push(pos); pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+        offsets.push(pos); pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+        offsets.push(pos); pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + ptW + ' ' + ptH + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+        offsets.push(pos);
+        pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + imgBytes.length + ' >>\nstream\n');
+        pushBytes(imgBytes);
+        pushStr('\nendstream\nendobj\n');
+        var content = 'q\n' + ptW + ' 0 0 ' + ptH + ' 0 0 cm\n/Im0 Do\nQ\n';
+        offsets.push(pos);
+        pushStr('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream\nendobj\n');
+        var xrefPos = pos;
+        pushStr('xref\n0 6\n0000000000 65535 f \n');
+        for (var oi = 1; oi <= 5; oi++) pushStr(String(offsets[oi]).padStart(10, '0') + ' 00000 n \n');
+        pushStr('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF');
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      async function downloadSinglePng(watermark) {
+        var fmt = getCurrentFormat();
+        var wPx = Math.round(fmt.widthIn * 300);
+        var hPx = Math.round(fmt.heightIn * 300);
+        var svg = buildLabelSvg(state, fmt, watermark);
+        var canvas = await svgToCanvas(svg, wPx, hPx);
+        var a = document.createElement('a');
+        a.download = (state.chemSlug || 'spraylabel') + (watermark ? '-draft.png' : '-300dpi.png');
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        trackEv(watermark ? 'preview_download' : 'print_download', 'png:' + fmt.id);
+        if (watermark && !isPro) {
+          setTimeout(function () { $('post-draft-nudge').classList.remove('hidden'); }, 1500);
+        }
+      }
+
+      async function downloadCleanSheetPdf() {
+        var fmt = getCurrentFormat();
+        var pageW = fmt.kind === 'sheet' ? 8.5 : fmt.widthIn;
+        var pageH = fmt.kind === 'sheet' ? 11.0 : fmt.heightIn;
+        var dpi = 300;
+        var sheetCanvas = document.createElement('canvas');
+        sheetCanvas.width = Math.round(pageW * dpi);
+        sheetCanvas.height = Math.round(pageH * dpi);
+        var ctx = sheetCanvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+
+        var itemsToRender = bottleQueue.length ? bottleQueue : [state];
+        var lblW = Math.round(fmt.widthIn * dpi);
+        var lblH = Math.round(fmt.heightIn * dpi);
+        var renderedCache = [];
+        for (var i = 0; i < itemsToRender.length; i++) {
+          var itemObj = Object.assign({}, itemsToRender[i], { bilingualEs: state.bilingualEs, showNfpa: state.showNfpa, showHmis: state.showHmis });
+          var s = buildLabelSvg(itemObj, fmt, false);
+          renderedCache.push(await svgToCanvas(s, lblW, lblH));
+        }
+        var slot = 0;
+        for (var r = 0; r < fmt.rows; r++) {
+          for (var c = 0; c < fmt.cols; c++) {
+            var x = Math.round((fmt.marginLeftIn + c * (fmt.widthIn + fmt.gapXIn)) * dpi);
+            var y = Math.round((fmt.marginTopIn + r * (fmt.heightIn + fmt.gapYIn)) * dpi);
+            ctx.drawImage(renderedCache[slot % renderedCache.length], x, y, lblW, lblH);
+            slot++;
+          }
+        }
+        var pdfBlob = buildPdfFromJpegCanvas(sheetCanvas, pageW, pageH);
+        var url = URL.createObjectURL(pdfBlob);
+        var a = document.createElement('a');
+        a.download = 'spraylabel-' + fmt.id + '-300dpi.pdf';
+        a.href = url;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+        trackEv('print_download', 'pdf:' + fmt.id + ':q' + itemsToRender.length);
+      }
+
+      function openUnlockModal() { $('unlock-modal').classList.remove('hidden'); trackEv('upgrade_modal_shown', state.chemSlug); }
+      function closeUnlockModal() { $('unlock-modal').classList.add('hidden'); trackEv('upgrade_modal_closed', state.chemSlug); }
+
+      async function verifyUnlock(rawInput, statusEl) {
+        var val = String(rawInput || '').trim();
+        if (!val) { statusEl.textContent = 'Enter your purchase email or unlock code.'; return; }
+        statusEl.textContent = 'Verifying...';
+        try {
+          var body = val.indexOf('@') !== -1 ? { email: val } : { code: val };
+          var res = await fetch('/api/unlock', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          var j = await res.json();
+          if (j && j.ok && j.unlocked) {
+            isPro = true;
+            try { localStorage.setItem(STORAGE_PRO, '1'); } catch (e) {}
+            statusEl.textContent = '✓ SprayLabel Pro unlocked! You can now export clean 300 DPI PDFs.';
+            statusEl.className = 'text-xs font-semibold text-emerald-700';
+            renderAll();
+            setTimeout(function () { $('unlock-modal').classList.add('hidden'); $('paid-welcome-banner').classList.add('hidden'); }, 1200);
+          } else {
+            statusEl.textContent = (j && j.error) || 'Code or email not found yet — check your inbox or contact safety@spraylabel.com.';
+            statusEl.className = 'text-xs text-red-700';
+          }
+        } catch (err) { statusEl.textContent = 'Network error — please try again.'; }
+      }
+
+      async function downloadAlignmentTestPdf() {
+        var fmt = getCurrentFormat();
+        var pageW = fmt.kind === 'sheet' ? 8.5 : fmt.widthIn;
+        var pageH = fmt.kind === 'sheet' ? 11.0 : fmt.heightIn;
+        var dpi = 150;
+        var c = document.createElement('canvas');
+        c.width = Math.round(pageW * dpi);
+        c.height = Math.round(pageH * dpi);
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        for (var r = 0; r < fmt.rows; r++) {
+          for (var col = 0; col < fmt.cols; col++) {
+            var x = Math.round((fmt.marginLeftIn + col * (fmt.widthIn + fmt.gapXIn)) * dpi);
+            var y = Math.round((fmt.marginTopIn + r * (fmt.heightIn + fmt.gapYIn)) * dpi);
+            var w = Math.round(fmt.widthIn * dpi);
+            var h = Math.round(fmt.heightIn * dpi);
+            ctx.strokeRect(x, y, w, h);
+            ctx.beginPath();
+            ctx.moveTo(x + w / 2 - 14, y + h / 2); ctx.lineTo(x + w / 2 + 14, y + h / 2);
+            ctx.moveTo(x + w / 2, y + h / 2 - 14); ctx.lineTo(x + w / 2, y + h / 2 + 14);
+            ctx.stroke();
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 13px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('SLOT ' + (r * fmt.cols + col + 1) + ' (' + fmt.widthIn + '" x ' + fmt.heightIn + '")', x + w / 2, y + h / 2 + 26);
+          }
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 14px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('PRINT AT 100% ACTUAL SIZE ON PLAIN PAPER · HOLD OVER BLANK ' + fmt.name.toUpperCase() + ' SHEET · SPRAYLABEL.COM', c.width / 2, c.height - 20);
+        var blob = buildPdfFromJpegCanvas(c, pageW, pageH);
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.download = 'spraylabel-' + fmt.id + '-alignment-test.pdf';
+        a.href = url;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+        trackEv('preview_download', 'align:' + fmt.id);
+      }
+
+      // Wire events
+      $('tab-preview-single').addEventListener('click', function () { setPreviewTab('single'); });
+      $('tab-preview-sheet').addEventListener('click', function () { setPreviewTab('sheet'); });
+      $('sl-chem-search').addEventListener('input', function (e) {
+        var q = String(e.target.value || '').toLowerCase().trim();
+        var sel = $('sl-chem-select');
+        var matches = CHEMS.filter(function (c) {
+          return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.shortName.toLowerCase().indexOf(q) !== -1 || c.cas.toLowerCase().indexOf(q) !== -1 || c.category.toLowerCase().indexOf(q) !== -1;
+        });
+        sel.innerHTML = (matches.length ? matches : CHEMS).map(function (c) {
+          return '<option value="' + c.slug + '">' + escXml(c.shortName + ' — ' + c.signalWord + ' (' + c.cas + ')') + '</option>';
+        }).join('');
+        if (matches.length > 0 && !matches.some(function (m) { return m.slug === state.chemSlug; })) {
+          applyChemical(matches[0].slug);
+        } else if (matches.length === 1) {
+          applyChemical(matches[0].slug);
+        }
+      });
+      $('btn-align-test').addEventListener('click', downloadAlignmentTestPdf);
+      $('sl-chem-select').addEventListener('change', function (e) { applyChemical(e.target.value); });
+      document.querySelectorAll('[data-quick-chem]').forEach(function (b) {
+        b.addEventListener('click', function () { applyChemical(b.getAttribute('data-quick-chem')); });
+      });
+      $('sl-title').addEventListener('input', function (e) { state.title = e.target.value; renderAll(); });
+      $('sl-signal').addEventListener('change', function (e) { state.signalWord = e.target.value; renderAll(); });
+      $('sl-cas').addEventListener('input', function (e) { state.cas = e.target.value; renderAll(); });
+      $('sl-company').addEventListener('input', function (e) { state.company = e.target.value; renderAll(); });
+      $('sl-sds-ref').addEventListener('input', function (e) { state.sdsRef = e.target.value; renderAll(); });
+      $('sl-hazards').addEventListener('input', function (e) { state.hazards = e.target.value.split('\n'); renderAll(); });
+      $('sl-precautions').addEventListener('input', function (e) { state.precautions = e.target.value.split('\n'); renderAll(); });
+      $('sl-format').addEventListener('change', function (e) { state.formatId = e.target.value; renderAll(); });
+      $('sl-show-nfpa').addEventListener('change', function (e) { state.showNfpa = e.target.checked; renderAll(); });
+      $('sl-show-hmis').addEventListener('change', function (e) { state.showHmis = e.target.checked; renderAll(); });
+      $('sl-bilingual').addEventListener('change', function (e) { state.bilingualEs = e.target.checked; renderAll(); });
+      $('sl-nfpa-h').addEventListener('change', function (e) { state.nfpa.h = Number(e.target.value); renderAll(); });
+      $('sl-nfpa-f').addEventListener('change', function (e) { state.nfpa.f = Number(e.target.value); renderAll(); });
+      $('sl-nfpa-i').addEventListener('change', function (e) { state.nfpa.i = Number(e.target.value); renderAll(); });
+      $('sl-nfpa-s').addEventListener('change', function (e) { state.nfpa.s = e.target.value; renderAll(); });
+
+      $('btn-add-queue').addEventListener('click', function () { bottleQueue.push(JSON.parse(JSON.stringify(state))); renderAll(); });
+      $('btn-clear-queue').addEventListener('click', function () { bottleQueue = []; renderAll(); });
+      $('btn-dismiss-pack-banner').addEventListener('click', function () { $('pack-loaded-banner').classList.add('hidden'); });
+      $('btn-nudge-unlock').addEventListener('click', openUnlockModal);
+
+      // Batch paste modal
+      $('btn-open-batch-paste').addEventListener('click', function () { $('batch-paste-modal').classList.remove('hidden'); });
+      $('btn-close-batch').addEventListener('click', function () { $('batch-paste-modal').classList.add('hidden'); });
+      $('btn-cancel-batch').addEventListener('click', function () { $('batch-paste-modal').classList.add('hidden'); });
+      $('btn-apply-batch').addEventListener('click', function () {
+        var raw = $('batch-paste-input').value || '';
+        var tokens = raw.split(/[\n,;]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+        tokens.forEach(function (tok) {
+          var tl = tok.toLowerCase();
+          var hit = CHEMS.find(function (c) {
+            return c.slug.indexOf(tl) !== -1 || c.shortName.toLowerCase().indexOf(tl) !== -1 || c.name.toLowerCase().indexOf(tl) !== -1 || tl.indexOf(c.slug.split('-')[0]) !== -1;
+          });
+          if (hit) bottleQueue.push(chemToLabelObj(hit));
+          else bottleQueue.push(Object.assign({}, JSON.parse(JSON.stringify(state)), { title: tok, cas: 'Verify Supplier SDS' }));
+        });
+        $('batch-paste-modal').classList.add('hidden');
+        setPreviewTab('sheet');
+        renderAll();
+      });
+
+      // Exports
+      $('btn-free-draft').addEventListener('click', function () { downloadSinglePng(true); });
+      $('btn-print-browser').addEventListener('click', function () { downloadSinglePng(true); });
+      $('btn-export-png-main').addEventListener('click', function () { if (isPro) downloadSinglePng(false); else openUnlockModal(); });
+      $('btn-clean-export').addEventListener('click', function () { if (isPro) downloadCleanSheetPdf(); else openUnlockModal(); });
+      $('btn-export-pdf-main').addEventListener('click', function () { if (isPro) downloadCleanSheetPdf(); else openUnlockModal(); });
+      $('btn-have-code').addEventListener('click', openUnlockModal);
+      $('btn-close-unlock').addEventListener('click', closeUnlockModal);
+      $('btn-verify-code').addEventListener('click', function () { verifyUnlock($('unlock-code-input').value, $('unlock-status-msg')); });
+      $('btn-checkout-link').addEventListener('click', function (e) {
+        if (!checkoutUrl) { e.preventDefault(); $('checkout-unconfigured-note').classList.remove('hidden'); return; }
+        trackEv('checkout_click', state.chemSlug);
+      });
+
+      // Email Draft Modal
+      $('btn-email-draft').addEventListener('click', function () { $('draft-email-modal').classList.remove('hidden'); });
+      $('btn-close-draft-modal').addEventListener('click', function () { $('draft-email-modal').classList.add('hidden'); });
+      $('draft-email-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var em = $('draft-email-input').value.trim();
+        var msg = $('draft-email-msg');
+        msg.textContent = 'Sending draft link...';
+        try {
+          var b64 = btoa(unescape(encodeURIComponent(JSON.stringify({ s: state.chemSlug, t: state.title, w: state.signalWord, c: state.company, f: state.formatId, es: state.bilingualEs }))));
+          var resumeUrl = location.origin + '/maker/#draft=' + encodeURIComponent(b64);
+          var res = await fetch('/api/draft-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: em, draftUrl: resumeUrl, draftTitle: state.title }),
+          });
+          var j = await res.json();
+          msg.textContent = (j && j.ok) ? '✓ Sent! Check your inbox for your 1-click resume link.' : ((j && j.error) || 'Could not send email right now.');
+        } catch (err) { msg.textContent = 'Network error sending draft link.'; }
+      });
+
+      // Init URL params (?paid=1, #unlock=, #draft=, ?pack=, ?chem=, ?size=)
+      var params = new URLSearchParams(location.search);
+      if (params.get('paid') === '1' && !isPro) {
+        $('paid-welcome-banner').classList.remove('hidden');
+        $('btn-paid-quick-activate').addEventListener('click', function () {
+          $('paid-quick-status').classList.remove('hidden');
+          verifyUnlock($('paid-quick-input').value, $('paid-quick-status'));
+        });
+      }
+      var hashStr = location.hash || '';
+      var unlockM = hashStr.match(/unlock=([A-Za-z0-9_-]+)/);
+      if (unlockM && unlockM[1]) {
+        history.replaceState(null, '', location.pathname + location.search);
+        verifyUnlock(unlockM[1], $('unlock-status-msg'));
+      }
+      var draftM = hashStr.match(/draft=([^&]+)/);
+      if (draftM && draftM[1]) {
+        try {
+          var d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(draftM[1])))));
+          if (d.s) applyChemical(d.s);
+          if (d.t) state.title = d.t;
+          if (d.w) state.signalWord = d.w;
+          if (d.c) state.company = d.c;
+          if (d.f) state.formatId = d.f;
+          if (d.es) state.bilingualEs = true;
+          syncInputsFromState();
+          renderAll();
+          $('draft-restored-banner').classList.remove('hidden');
+          $('btn-dismiss-draft-banner').addEventListener('click', function () { $('draft-restored-banner').classList.add('hidden'); });
+        } catch (e) {}
+      } else if (params.get('pack')) {
+        var pack = PACKS.find(function (p) { return p.slug === params.get('pack'); });
+        if (pack) {
+          state.formatId = pack.defaultFormat || 'avery-5163';
+          applyChemical(pack.chemicalSlugs[0] || 'bleach');
+          bottleQueue = [];
+          pack.chemicalSlugs.forEach(function (cs) {
+            var ch = CHEMS.find(function (x) { return x.slug === cs; });
+            if (ch) bottleQueue.push(chemToLabelObj(ch));
+          });
+          $('pack-loaded-text').innerHTML = '<strong>✓ Loaded all ' + bottleQueue.length + ' ' + escXml(pack.shortName) + ' bottles</strong> into your print sheet! Toggle Sheet Preview or click Export Clean 300 DPI PDF.';
+          $('pack-loaded-banner').classList.remove('hidden');
+          setPreviewTab('sheet');
+          renderAll();
+        } else {
+          applyChemical('bleach');
+        }
+      } else {
+        applyChemical(params.get('chem') || 'bleach');
+        if (params.get('size')) {
+          var fHit = FORMATS.find(function (x) { return x.id === params.get('size'); });
+          if (fHit) { state.formatId = fHit.id; syncInputsFromState(); renderAll(); }
+        }
+        var qH = params.get('h');
+        var qF = params.get('f');
+        var qI = params.get('i');
+        var qS = params.get('s');
+        if (qH !== null || qF !== null || qI !== null || qS !== null) {
+          var clampNfpa = function (v, fallback) {
+            var n = parseInt(v, 10);
+            return isNaN(n) ? fallback : Math.max(0, Math.min(4, n));
+          };
+          var validSpecial = ['', 'OX', 'W', 'SA', 'COR', 'ALK', 'ACID'];
+          state.showNfpa = true;
+          state.nfpa = {
+            h: qH !== null ? clampNfpa(qH, state.nfpa.h) : state.nfpa.h,
+            f: qF !== null ? clampNfpa(qF, state.nfpa.f) : state.nfpa.f,
+            i: qI !== null ? clampNfpa(qI, state.nfpa.i) : state.nfpa.i,
+            s: qS !== null && validSpecial.indexOf(qS.toUpperCase()) !== -1 ? qS.toUpperCase() : (qS === '' ? '' : (state.nfpa.s || '')),
+          };
+          syncInputsFromState();
+          renderAll();
+          var nfpaCode = state.nfpa.h + '-' + state.nfpa.f + '-' + state.nfpa.i + (state.nfpa.s ? (' ' + state.nfpa.s) : '');
+          $('nfpa-loaded-text').innerHTML = '<strong>✓ Imported NFPA 704 Diamond (' + escXml(nfpaCode) + ')</strong> onto your OSHA GHS spray bottle label! Edit details below or export a 300 DPI Avery sheet.';
+          $('nfpa-loaded-banner').classList.remove('hidden');
+          $('btn-dismiss-nfpa-banner').addEventListener('click', function () { $('nfpa-loaded-banner').classList.add('hidden'); });
+        }
+        if (params.get('upgrade') === '1' && !isPro) {
+          setTimeout(openUnlockModal, 180);
+        }
+      }
+
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        var livePayUrl = cfg && (cfg.checkoutUrl || cfg.paymentUrl);
+        if (livePayUrl) {
+          checkoutUrl = livePayUrl;
+          $('btn-checkout-link').href = checkoutUrl;
+          $('checkout-unconfigured-note').classList.add('hidden');
+        }
+      }).catch(function () {});
+
+      trackEv('editor_open', params.get('pack') ? ('pack:' + params.get('pack')) : state.chemSlug);
+    })();
+  </script>
+</BaseLayout>

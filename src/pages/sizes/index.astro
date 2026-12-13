@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LABEL_FORMATS } from '../../data/chemicals';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Which Avery label sheet is best for 32oz chemical spray bottles?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Avery 5163 / UltraDuty GHS 60506 (2" × 4", 10 labels per US Letter sheet) is the standard size for 16oz and 32oz trigger spray bottles. Choose BS5609 waterproof polyester stock so bleach and alcohol drips never blur hazard warnings.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="OSHA GHS Label Sizes — Avery 5163, 5164, 22806 & Thermal Specs"
+  description="Exact 300 DPI print dimensions, margins, waterproof stock tips, and multi-up templates for Avery 5163, 5164, 22806, 4x6 thermal, and 2.25x4 spray bottle labels."
+  jsonLd={faqSchema}
+>
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="space-y-3 border-b border-slate-200 pb-6">
+      <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">Exact 300 DPI Die-Cut Calibration</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">
+        Avery &amp; Thermal GHS Label Format Specifications
+      </h1>
+      <p class="text-sm text-slate-600 leading-relaxed max-w-3xl">
+        Every SprayLabel PDF is calibrated to exact physical inches at <strong>300 DPI</strong> for US Letter (8.5" × 11") sheets and commercial Rollo, Zebra, or DYMO thermal rolls. Print on BS5609 waterproof polyester or polypropylene stock so bleach, Quat sanitizer, and acetone drips never smear required OSHA 29 CFR 1910.1200 hazard warnings.
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-700 font-medium">
+        <li>• Always select <strong>100% Actual Size</strong> in your PDF viewer (never Fit to Page)</li>
+        <li>• Run 1 plain-paper alignment sheet before loading $2/sheet waterproof polyester</li>
+        <li>• Mix up to 10 different chemicals onto one Avery 5163 sheet in <a href="/maker/" class="underline font-bold text-amber-700">SprayLabel Studio</a></li>
+      </ul>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Side-by-Side Dimension &amp; Margin Matrix</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 font-mono-tech text-slate-500">
+              <th class="py-2 pr-3">Format</th>
+              <th class="py-2 pr-3">Width × Height</th>
+              <th class="py-2 pr-3">Grid</th>
+              <th class="py-2 pr-3">Top / Left Margin</th>
+              <th class="py-2">Launch</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {LABEL_FORMATS.map((f) => (
+              <tr>
+                <td class="py-2 pr-3 font-bold"><a href={`/sizes/${f.slug}/`} class="text-slate-950 hover:text-amber-700 underline">{f.shortName}</a></td>
+                <td class="py-2 pr-3 font-mono-tech">{f.widthIn}" × {f.heightIn}"</td>
+                <td class="py-2 pr-3 font-mono-tech">{f.cols}×{f.rows} ({f.perPage}-up)</td>
+                <td class="py-2 pr-3 font-mono-tech">{f.marginTopIn}" / {f.marginLeftIn}"</td>
+                <td class="py-2"><a href={`/maker/?size=${f.id}`} class="font-bold text-amber-700 hover:underline">Open →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="space-y-4">
+      {LABEL_FORMATS.map((f) => (
+        <a href={`/sizes/${f.slug}/`} class="safety-card rounded-2xl p-5 block space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-slate-950 font-display">{f.name}</h2>
+            <span class="rounded-lg bg-slate-900 px-3 py-1 text-xs font-mono-tech font-bold text-amber-400">
+              {f.widthIn}" × {f.heightIn}" · {f.perPage}-up
+            </span>
+          </div>
+          <p class="text-sm text-slate-700"><strong>Best for:</strong> {f.bestFor}</p>
+          <p class="text-xs text-slate-600"><strong>Compatible stock:</strong> {f.compatibleCodes}</p>
+          <p class="text-xs text-amber-800 font-semibold">View calibration margins &amp; load in Label Maker →</p>
+        </a>
+      ))}
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+      <h2 class="text-base font-bold text-slate-950 font-display">Universal Laser &amp; Thermal Print Calibration Settings</h2>
+      <pre class="overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs font-mono-tech text-slate-100 leading-relaxed"><code>PAPER SIZE : US Letter 8.5" x 11" (or exact 4"x6" / 4"x2.25" for thermal)
+SCALING    : 100% Actual Size (NEVER "Fit to Page" or "Shrink to Fit")
+MEDIA TYPE : Labels / Heavyweight Polyester (raises laser fuser temp for toner bond)
+RESOLUTION : 300 DPI (native SprayLabel Pro PDF output)</code></pre>
+    </section>
+  </section>
+</BaseLayout>

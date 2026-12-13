@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LABEL_FORMATS, CHEMICALS } from '../../data/chemicals';
+
+export function getStaticPaths() {
+  return LABEL_FORMATS.map((fmt) => ({
+    params: { slug: fmt.slug },
+    props: { fmt },
+  }));
+}
+
+const { fmt } = Astro.props;
+const sampleChems = CHEMICALS.filter((c) => c.recommendedFormat === fmt.id).slice(0, 8);
+const printPresetText = [
+  `FORMAT: ${fmt.name}`,
+  `LABEL SIZE: ${fmt.widthIn}" W x ${fmt.heightIn}" H (${fmt.perPage} labels/page)`,
+  `GRID: ${fmt.cols} columns x ${fmt.rows} rows`,
+  `MARGINS: ${fmt.marginTopIn}" top | ${fmt.marginLeftIn}" left | ${fmt.gapXIn}" H-gap | ${fmt.gapYIn}" V-gap`,
+  `PDF SCALE: 100% Actual Size (300 DPI — disable Fit to Page)`,
+  `COMPATIBLE STOCK: ${fmt.compatibleCodes}`,
+].join('\n');
+---
+
+<BaseLayout
+  title={`${fmt.shortName} GHS Label Spec`}
+  description={`300 DPI calibration (${fmt.widthIn} x ${fmt.heightIn} in, ${fmt.perPage}-up), margins, and waterproof polyester stock specs for ${fmt.shortName} GHS labels.`}
+>
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex items-center gap-1.5">
+      <a href="/" class="hover:text-slate-900">Home</a>
+      <span>/</span>
+      <a href="/sizes/" class="hover:text-slate-900">Label Sizes</a>
+      <span>/</span>
+      <span class="text-slate-900 font-semibold">{fmt.shortName}</span>
+    </nav>
+
+    <div class="space-y-4 border-b border-slate-200 pb-6">
+      <span class="inline-block rounded-full bg-slate-900 px-3 py-1 text-xs font-mono-tech font-bold text-amber-400">
+        {fmt.kind === 'sheet' ? 'US Letter 8.5" × 11" Multi-Up Sheet' : 'Direct Thermal / Roll Label'} · 300 DPI
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">{fmt.name}</h1>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Engineered for <strong>{fmt.bestFor}</strong>. SprayLabel exports exact physical-inch <strong>300 DPI PDF</strong> files calibrated specifically to {fmt.shortName} die-cut borders so every OSHA 29 CFR 1910.1200 red-diamond GHS pictogram and NFPA 704 rating aligns cleanly without trimming or drift.
+      </p>
+      <a href={`/maker/?size=${fmt.id}`} class="inline-block rounded-xl bg-slate-950 hover:bg-slate-800 px-5 py-3 text-sm font-bold text-amber-400">
+        Open {fmt.shortName} in Label Maker →
+      </a>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-950 font-display">Die-Cut Calibration &amp; Margin Table</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <tbody class="divide-y divide-slate-200">
+            <tr><th class="py-2.5 pr-4 font-bold text-slate-700 w-52">Label Dimensions (W × H)</th><td class="py-2.5 font-mono-tech">{fmt.widthIn}" × {fmt.heightIn}" ({Math.round(fmt.widthIn * 300)} × {Math.round(fmt.heightIn * 300)} px @ 300 DPI)</td></tr>
+            <tr><th class="py-2.5 pr-4 font-bold text-slate-700">Page / Roll Layout</th><td class="py-2.5 font-mono-tech">{fmt.cols} col × {fmt.rows} row ({fmt.perPage} labels per page)</td></tr>
+            <tr><th class="py-2.5 pr-4 font-bold text-slate-700">Top / Left Print Margins</th><td class="py-2.5 font-mono-tech">{fmt.marginTopIn}" top · {fmt.marginLeftIn}" left</td></tr>
+            <tr><th class="py-2.5 pr-4 font-bold text-slate-700">Horizontal / Vertical Gap</th><td class="py-2.5 font-mono-tech">{fmt.gapXIn}" H-gap · {fmt.gapYIn}" V-gap</td></tr>
+            <tr><th class="py-2.5 pr-4 font-bold text-slate-700">Compatible Label Codes</th><td class="py-2.5">{fmt.compatibleCodes}</td></tr>
+            <tr><th class="py-2.5 pr-4 font-bold text-slate-700">Recommended Durability Spec</th><td class="py-2.5">BS5609 chemical-resistant polyester or synthetic polypropylene (water, bleach &amp; solvent resistant)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-950 font-display">Chemical-Resistant Stock Checklist</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">{fmt.stockTip}</p>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+          <li>• Avoid plain matte office paper on bleach, Quat, alcohol, or acetone bottles—ink smears within 24–48 hours.</li>
+          <li>• Degrease and dry bottle surfaces with 70% IPA before applying adhesive labels to HDPE plastic.</li>
+          <li>• Store spare printed sheets flat in a cool, dry cabinet away from direct heat.</li>
+        </ul>
+      </section>
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-950 font-display">Printer Alignment Checklist</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">{fmt.printerTip}</p>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+          <li>• Run 1 plain-paper test print first and hold it up against a blank label sheet in front of a light to confirm zero offset.</li>
+          <li>• Select "Labels" or "Heavyweight" paper media in your printer driver so laser fuser rollers reach full bonding temperature.</li>
+          <li>• Never enable "Shrink to Fit" or "Scale to Printable Area" in Chrome, Edge, or Adobe Acrobat.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Print Driver Reference Spec</h2>
+      <pre class="overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs font-mono-tech text-slate-100 leading-relaxed"><code>{printPresetText}</code></pre>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Compare All 5 Supported SprayLabel Sizes</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 font-mono-tech text-slate-500">
+              <th class="py-2 pr-3">Format</th>
+              <th class="py-2 pr-3">Dimensions</th>
+              <th class="py-2 pr-3">Labels/Page</th>
+              <th class="py-2">Primary Container</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {LABEL_FORMATS.map((f) => (
+              <tr class={f.id === fmt.id ? 'bg-amber-50 font-bold' : ''}>
+                <td class="py-2 pr-3"><a href={`/sizes/${f.slug}/`} class="text-slate-950 hover:text-amber-700 underline">{f.shortName}</a></td>
+                <td class="py-2 pr-3 font-mono-tech">{f.widthIn}" × {f.heightIn}"</td>
+                <td class="py-2 pr-3 font-mono-tech">{f.perPage}-up</td>
+                <td class="py-2 text-slate-700">{f.bestFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {sampleChems.length > 0 && (
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-950 font-display">Popular Chemicals Printed on {fmt.shortName}</h2>
+        <div class="flex flex-wrap gap-2">
+          {sampleChems.map((c) => (
+            <a href={`/chemicals/${c.slug}/`} class="rounded-lg border border-slate-200 bg-slate-50 hover:border-amber-400 px-3 py-1.5 text-xs font-semibold text-slate-800">
+              {c.shortName} →
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>

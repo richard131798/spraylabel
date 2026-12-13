@@ -1,0 +1,25 @@
+# SprayLabel — OSHA GHS Secondary Container & NFPA 704 Label Studio
+> URL: https://spraylabel.com/
+> Contact: safety@spraylabel.com
+
+## What SprayLabel Does
+SprayLabel is a fast, 100% browser-local OSHA HazCom (29 CFR 1910.1200) secondary container and NFPA 704 fire diamond label generator built for US restaurants, janitorial crews, auto repair shops, salons, medical/dental clinics, schools, warehouses, and hospitality facilities.
+
+## Key Tools & Reference Pages
+- Interactive GHS Spray Bottle Label Maker: https://spraylabel.com/maker/
+- 30+ Pre-Loaded Workplace Chemical Labels (Bleach, IPA 70%/99%, Acetone, Quat Sanitizer, WD-40, Brake Cleaner, Barbicide, CaviCide, Muriatic Acid, Formalin): https://spraylabel.com/chemicals/
+- 8 Industry Compliance Packs (Restaurant, Janitorial, Auto Shop, Salon, Warehouse, Clinic, School Lab, Pool Room): https://spraylabel.com/industries/
+- Free NFPA 704 Fire Diamond Generator & Lookup: https://spraylabel.com/nfpa-704-calculator/
+- Label Sheet & Thermal Print Specs (Avery 5163, Avery 5164, Avery 22806, 4x6 Thermal, 2.25x4 Thermal): https://spraylabel.com/sizes/
+- 2026 OSHA HazCom Secondary Container Benchmark & Penalty Data: https://spraylabel.com/osha-ghs-benchmark-2026/
+- Practical Compliance Guides: https://spraylabel.com/guides/
+
+## Pricing & Privacy
+- Free live preview, chemical lookup, NFPA 704 calculator, and watermarked single draft export.
+- One-time $19.90 Pro Pack unlock (no recurring subscription, no account required) for clean 300 DPI multi-up Avery sheets, thermal PDFs, custom company headers/SDS references, and batch multi-bottle sheets.
+- All label rendering happens locally inside the user's browser; no chemical inventories are uploaded to servers.
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://spraylabel.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only OSHA & NFPA 704 MCP tools
+- [MCP Server Card](https://spraylabel.com/mcp/server-card): Tool schemas (`lookup_osha_chemical`, `calculate_nfpa_704`, `get_site_overview`)
+- [Read-Only MCP Endpoint](https://spraylabel.com/mcp): Streamable HTTP JSON-RPC 2.0 endpoint

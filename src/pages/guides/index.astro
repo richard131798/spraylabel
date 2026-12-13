@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { INDUSTRY_PACKS, LABEL_FORMATS } from '../../data/chemicals';
+
+const blogBasePath = `${(SITE.blogBasePath || '/guides').replace(/\/+$/, '')}/`;
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How often should we audit workplace spray bottle labels?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Inspect spray bottles weekly in high-splash environments (commercial kitchens, cleaning carts, auto bays) and replace any label showing ink fade, peeled corners, or missing hazard text immediately.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="OSHA GHS Chemical Labeling Guides & Checklists | SprayLabel"
+  description="Practical OSHA 29 CFR 1910.1200 secondary container checklists, waterproof Avery & thermal printing guides, and NFPA 704 walkthroughs for US workplaces."
+  canonical={`${SITE.url}${blogBasePath}`}
+  jsonLd={faqSchema}
+>
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
+    <header class="border-b border-slate-200 pb-6 space-y-3">
+      <p class="text-xs font-mono-tech font-bold uppercase tracking-wider text-amber-700">Field Guides &amp; OSHA 29 CFR 1910.1200 Playbooks</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-950 font-display">{SITE.name} Compliance Guides</h1>
+      <p class="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+        Step-by-step OSHA HazCom secondary container checklists, BS5609 waterproof polyester stock comparisons, and NFPA 704 rating walkthroughs. With federal serious HazCom citations exceeding <strong>$16,131 per violation</strong>, auditing spray bottles takes 10 minutes and prevents costly audit write-ups.
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-700 font-medium">
+        <li>• 30+ pre-loaded workplace chemicals with CAS &amp; GHS codes</li>
+        <li>• Exact 300 DPI Avery 5163 (10-up), 5164 (6-up), 22806 (12-up) &amp; 4×6 thermal calibration</li>
+        <li>• Zero monthly subscription — $19.90 one-time Pro Pack</li>
+      </ul>
+    </header>
+
+    <section class="grid md:grid-cols-2 gap-5">
+      <a href="/osha-ghs-benchmark-2026/" class="safety-card rounded-2xl p-5 space-y-2 block">
+        <span class="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-mono-tech font-bold text-amber-950">2026 BENCHMARK</span>
+        <h2 class="text-lg font-bold text-slate-950 font-display">OSHA 29 CFR 1910.1200 Secondary Container Rules &amp; 9 GHS Pictograms</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Complete side-by-side matrix of shipped vs. workplace container requirements, immediate-use exemption boundaries, and federal statutory citation ceilings ($16,131 serious / $161,323 willful).
+        </p>
+      </a>
+      <a href="/nfpa-704-calculator/" class="safety-card rounded-2xl p-5 space-y-2 block">
+        <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-mono-tech font-bold text-slate-800">INTERACTIVE TOOL</span>
+        <h2 class="text-lg font-bold text-slate-950 font-display">NFPA 704 vs. OSHA GHS Numbering Explained (+ Free Diamond Builder)</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Why NFPA 704 severity runs 0 to 4 (highest) while OSHA GHS runs Category 1 (highest) to 5 — plus instant 1200×1200 PNG fire-diamond generation.
+        </p>
+      </a>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Quick Print Calibration Comparison Table</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 font-mono-tech text-slate-500">
+              <th class="py-2 pr-3">Format</th>
+              <th class="py-2 pr-3">Dimensions</th>
+              <th class="py-2 pr-3">Per Sheet</th>
+              <th class="py-2">Best Container Use</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {LABEL_FORMATS.map((f) => (
+              <tr>
+                <td class="py-2 pr-3 font-bold"><a href={`/sizes/${f.slug}/`} class="text-slate-950 hover:text-amber-700 underline">{f.shortName}</a></td>
+                <td class="py-2 pr-3 font-mono-tech">{f.widthIn}" × {f.heightIn}"</td>
+                <td class="py-2 pr-3 font-mono-tech">{f.perPage}-up</td>
+                <td class="py-2 text-slate-600">{f.bestFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-950 font-display">Industry Inspection Playbooks</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {INDUSTRY_PACKS.map((ind) => (
+          <a href={`/industries/${ind.slug}/`} class="rounded-xl border border-slate-200 bg-white hover:border-amber-400 p-3.5 space-y-1 block">
+            <p class="text-xs font-bold text-slate-950">{ind.shortName}</p>
+            <p class="text-[11px] text-slate-600">{ind.badge}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+      <h2 class="text-base font-bold text-slate-950 font-display">Weekly 5-Minute Spray Bottle Compliance Audit</h2>
+      <pre class="overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs font-mono-tech text-slate-100 leading-relaxed"><code>[ ] Every secondary bottle matches the facility SDS binder verbatim
+[ ] Signal Word (DANGER / WARNING) + red-diamond GHS pictograms clearly legible
+[ ] Bilingual EN+ES warnings enabled where kitchen or custodial staff speak Spanish
+[ ] Printed @ 300 DPI (100% scale) on waterproof polyester (Avery 60506 / 60505)</code></pre>
+    </section>
+
+    <div class="rounded-2xl bg-slate-950 text-white p-5 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-xs sm:text-sm text-slate-200">Ready to print waterproof 300 DPI labels for your shop or kitchen?</p>
+      <a href="/maker/" class="rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950">Open Label Maker →</a>
+    </div>
+  </section>
+</BaseLayout>
